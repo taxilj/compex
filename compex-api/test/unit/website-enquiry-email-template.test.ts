@@ -10,7 +10,7 @@ vi.mock("../../src/config/env.js", () => ({
 
 vi.mock("../../src/lib/prisma.js", () => ({ prisma: {} }));
 
-import { websiteEnquiryEmail } from "../../src/lib/email.js";
+import { enquiryAcknowledgementEmail, enquiryAcknowledgementEmailText, websiteEnquiryEmail } from "../../src/lib/email.js";
 
 describe("website enquiry email template", () => {
   it("clearly identifies sales notifications as website enquiries", () => {
@@ -26,7 +26,18 @@ describe("website enquiry email template", () => {
       adminUrl: "https://compex-frontend.vercel.app/admin/leads",
     });
 
-    expect(html).toContain("<strong>Origin</strong>");
+    expect(html).toContain(">Origin</td>");
     expect(html).toContain("Compex website (compexsolution.com)");
+  });
+
+  it("renders a branded customer acknowledgement and plain-text fallback", () => {
+    const html = enquiryAcknowledgementEmail("Buyer & Co", "RFQ-2026-000002");
+    expect(html).toContain("Thanks for contacting us");
+    expect(html).toContain("RFQ-2026-000002");
+    expect(html).toContain("mailto:sales@compexsolution.com");
+
+    const text = enquiryAcknowledgementEmailText("Buyer & Co", "RFQ-2026-000002");
+    expect(text).toContain("Reference: RFQ-2026-000002");
+    expect(text).not.toContain("<table");
   });
 });

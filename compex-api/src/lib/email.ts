@@ -7,6 +7,7 @@ interface EmailOptions {
   replyTo?: string;
   subject: string;
   html: string;
+  text?: string;
   attachments?: Array<{ filename: string; content: Buffer; contentType: string }>;
   // Used only by the isolated test provider. Never log this value.
   testActionUrl?: string;
@@ -57,6 +58,7 @@ async function sendViaResend(opts: EmailOptions): Promise<{ messageId?: string }
         to: [opts.to],
         ...(opts.replyTo ? { reply_to: opts.replyTo } : {}),
         subject: opts.subject,
+        ...(opts.text ? { text: opts.text } : {}),
         html: opts.html,
         ...(opts.attachments?.length
           ? {
@@ -143,6 +145,7 @@ async function sendViaSmtp(opts: EmailOptions): Promise<{ messageId?: string }> 
     to: opts.to,
     replyTo: opts.replyTo,
     subject: opts.subject,
+    text: opts.text,
     html: opts.html,
     attachments: opts.attachments,
   }).catch((error: unknown) => {
@@ -261,21 +264,34 @@ export async function sendEmailWithRetry(
 }
 
 export function enquiryAcknowledgementEmail(customerName: string, referenceNumber: string): string {
-  return `
-<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#333">
-  <div style="background:#0B1F3A;padding:24px 32px">
-    <h1 style="color:#fff;margin:0;font-size:20px">Compex Solution</h1>
-  </div>
-  <div style="padding:32px">
-    <h2 style="color:#0B1F3A;margin-top:0">We received your enquiry — ${escapeHtml(referenceNumber)}</h2>
-    <p>Dear ${escapeHtml(customerName)},</p>
-    <p>Thank you for contacting Compex Solution. Our sales team will review your enquiry and reply within one business day.</p>
-    <p>Please quote <strong>${escapeHtml(referenceNumber)}</strong> in any follow-up. You can reply directly to this email.</p>
-  </div>
-  <div style="background:#f4f4f4;padding:16px 32px;font-size:12px;color:#888;text-align:center">
-    Compex Solution Pvt. Ltd. &nbsp;|&nbsp; sales@compexsolution.com
-  </div>
-</div>`;
+  const safeReference = escapeHtml(referenceNumber);
+  return emailShell(
+    "We received your enquiry",
+    `Your Compex Solution enquiry ${referenceNumber} is confirmed.`,
+    `
+      <p style="margin:0 0 8px;color:#1769E0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Enquiry received</p>
+      <h1 style="margin:0 0 18px;color:#0B1F3A;font-size:28px;line-height:1.2">Thanks for contacting us</h1>
+      <p style="margin:0 0 18px;font-size:16px;line-height:1.6">Dear ${escapeHtml(customerName)},</p>
+      <p style="margin:0 0 20px;font-size:16px;line-height:1.6">Your requirement has been received by the Compex Solution sales team. We will review it and reply within one business day.</p>
+      <table role="presentation" style="width:100%;border-collapse:separate;border-spacing:0;margin:24px 0;background:#F0F5FF;border:1px solid #D7E4FF;border-radius:10px">
+        <tr><td style="padding:16px 18px;color:#667085;font-size:13px">REFERENCE NUMBER</td><td style="padding:16px 18px;color:#0B1F3A;font-size:16px;font-weight:700;text-align:right">${safeReference}</td></tr>
+      </table>
+      <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#475467">Please quote <strong>${safeReference}</strong> in any follow-up. You can reply directly to this email.</p>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#475467">Need help? Email <a href="mailto:sales@compexsolution.com" style="color:#1769E0;font-weight:700">sales@compexsolution.com</a>.</p>
+    `,
+  );
+}
+
+function emailShell(title: string, preheader: string, content: string): string {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="x-apple-disable-message-reformatting"><title>${escapeHtml(title)}</title></head><body style="margin:0;background:#F4F7FB;font-family:Arial,Helvetica,sans-serif;color:#344054">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${escapeHtml(preheader)}</div>
+<table role="presentation" style="width:100%;border-collapse:collapse;background:#F4F7FB"><tr><td style="padding:28px 12px">
+  <table role="presentation" style="width:100%;max-width:640px;margin:0 auto;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #E4E7EC;border-radius:14px;overflow:hidden">
+    <tr><td style="padding:24px 30px;background:#0B1F3A"><table role="presentation" style="width:100%;border-collapse:collapse"><tr><td style="width:46px;vertical-align:middle"><div style="width:38px;height:38px;border-radius:10px;background:#1769E0;color:#fff;font-size:18px;font-weight:700;line-height:38px;text-align:center">CX</div></td><td style="vertical-align:middle"><div style="color:#fff;font-size:19px;font-weight:700">Compex Solution</div><div style="margin-top:3px;color:#C9D9FB;font-size:12px">Electronic component sourcing &amp; procurement</div></td></tr></table></td></tr>
+    <tr><td style="padding:34px 30px">${content}</td></tr>
+    <tr><td style="padding:18px 30px;background:#F8FAFC;border-top:1px solid #EAECF0;color:#667085;font-size:12px;line-height:1.6;text-align:center">Compex Solution Pvt. Ltd. &nbsp;|&nbsp; <a href="mailto:sales@compexsolution.com" style="color:#1769E0;text-decoration:none">sales@compexsolution.com</a><br>Industrial electronic component sourcing from Gandhinagar, Gujarat</td></tr>
+  </table>
+</td></tr></table></body></html>`;
 }
 
 function escapeHtml(value?: string | null): string {
@@ -305,28 +321,30 @@ export function websiteEnquiryEmail(input: {
   adminUrl: string;
 }): string {
   const items = input.items.length
-    ? `<ul>${input.items.map((item) => `<li>${escapeHtml(item.mpn)}${item.manufacturer ? ` — ${escapeHtml(item.manufacturer)}` : ""} × ${item.quantity}</li>`).join("")}</ul>`
-    : "<p>No line items supplied.</p>";
-  return `
-<div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;color:#333">
-  <h2>New ${input.source === "CONTACT" ? "Website Enquiry" : input.source === "BOM" ? "BOM Enquiry" : "RFQ"} — ${escapeHtml(input.referenceNumber)}</h2>
-  <table style="width:100%;border-collapse:collapse">
-    <tr><td><strong>Origin</strong></td><td>Compex website (compexsolution.com)</td></tr>
-    <tr><td><strong>Reference</strong></td><td>${escapeHtml(input.referenceNumber)}</td></tr>
-    <tr><td><strong>Source</strong></td><td>${escapeHtml(input.source.replaceAll("_", " "))}</td></tr>
-    <tr><td><strong>Submitted</strong></td><td>${escapeHtml(input.submittedAt)}</td></tr>
-    <tr><td><strong>Customer</strong></td><td>${escapeHtml(input.contactName)}</td></tr>
-    <tr><td><strong>Company</strong></td><td>${escapeHtml(input.companyName)}</td></tr>
-    <tr><td><strong>Email</strong></td><td>${escapeHtml(input.contactEmail)}</td></tr>
-    ${input.contactPhone ? `<tr><td><strong>Phone</strong></td><td>${escapeHtml(input.contactPhone)}</td></tr>` : ""}
-    ${input.subject ? `<tr><td><strong>Subject</strong></td><td>${escapeHtml(input.subject)}</td></tr>` : ""}
-    ${input.deliveryLocation ? `<tr><td><strong>Delivery location</strong></td><td>${escapeHtml(input.deliveryLocation)}</td></tr>` : ""}
-    ${input.requiredDate ? `<tr><td><strong>Required date</strong></td><td>${escapeHtml(input.requiredDate)}</td></tr>` : ""}
-  </table>
-  <h3>Items</h3>${items}
-  <h3>Message</h3><p>${escapeHtml(input.message).replaceAll("\n", "<br>")}</p>
-  <p><a href="${escapeHtml(input.adminUrl)}">Review in Compex Admin</a></p>
-</div>`;
+    ? input.items.map((item) => `<tr><td style="padding:12px;border-bottom:1px solid #EAECF0;font-weight:700;color:#0B1F3A">${escapeHtml(item.mpn)}</td><td style="padding:12px;border-bottom:1px solid #EAECF0">${escapeHtml(item.manufacturer ?? "—")}</td><td style="padding:12px;border-bottom:1px solid #EAECF0;text-align:right">${item.quantity}</td></tr>`).join("")
+    : `<tr><td colspan="3" style="padding:12px;color:#667085">No line items supplied.</td></tr>`;
+  const label = input.source === "CONTACT" ? "Website Enquiry" : input.source === "BOM" ? "BOM Enquiry" : "RFQ";
+  return emailShell(
+    `New ${label} — ${input.referenceNumber}`,
+    `New ${label} received from the Compex website. Reference ${input.referenceNumber}.`,
+    `<p style="margin:0 0 8px;color:#1769E0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Website enquiry</p>
+      <h1 style="margin:0 0 22px;color:#0B1F3A;font-size:26px;line-height:1.2">New ${label} <span style="color:#1769E0">${escapeHtml(input.referenceNumber)}</span></h1>
+      <table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 24px;font-size:14px">
+        <tr><td style="padding:9px 0;color:#667085;width:38%">Origin</td><td style="padding:9px 0;color:#0B1F3A;font-weight:700">Compex website (compexsolution.com)</td></tr>
+        <tr><td style="padding:9px 0;color:#667085">Source</td><td style="padding:9px 0">${escapeHtml(input.source.replaceAll("_", " "))}</td></tr>
+        <tr><td style="padding:9px 0;color:#667085">Submitted</td><td style="padding:9px 0">${escapeHtml(input.submittedAt)}</td></tr>
+        <tr><td style="padding:9px 0;color:#667085">Customer</td><td style="padding:9px 0">${escapeHtml(input.contactName)}${input.companyName ? ` · ${escapeHtml(input.companyName)}` : ""}</td></tr>
+        <tr><td style="padding:9px 0;color:#667085">Email</td><td style="padding:9px 0"><a href="mailto:${escapeHtml(input.contactEmail)}" style="color:#1769E0">${escapeHtml(input.contactEmail)}</a></td></tr>
+        ${input.contactPhone ? `<tr><td style="padding:9px 0;color:#667085">Phone</td><td style="padding:9px 0">${escapeHtml(input.contactPhone)}</td></tr>` : ""}
+        ${input.subject ? `<tr><td style="padding:9px 0;color:#667085">Subject</td><td style="padding:9px 0">${escapeHtml(input.subject)}</td></tr>` : ""}
+        ${input.deliveryLocation ? `<tr><td style="padding:9px 0;color:#667085">Delivery location</td><td style="padding:9px 0">${escapeHtml(input.deliveryLocation)}</td></tr>` : ""}
+        ${input.requiredDate ? `<tr><td style="padding:9px 0;color:#667085">Required date</td><td style="padding:9px 0">${escapeHtml(input.requiredDate)}</td></tr>` : ""}
+      </table>
+      <p style="margin:0 0 8px;color:#0B1F3A;font-weight:700">Requested components</p>
+      <table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 24px;border:1px solid #EAECF0"><thead><tr style="background:#F8FAFC"><th style="padding:12px;text-align:left;font-size:12px;color:#667085">PART NUMBER</th><th style="padding:12px;text-align:left;font-size:12px;color:#667085">MANUFACTURER</th><th style="padding:12px;text-align:right;font-size:12px;color:#667085">QTY</th></tr></thead><tbody>${items}</tbody></table>
+      <p style="margin:0 0 8px;color:#0B1F3A;font-weight:700">Message</p><p style="margin:0 0 24px;line-height:1.6;white-space:normal">${escapeHtml(input.message).replaceAll("\n", "<br>")}</p>
+      <p style="margin:0"><a href="${escapeHtml(input.adminUrl)}" style="display:inline-block;background:#1769E0;color:#fff;padding:12px 18px;border-radius:7px;text-decoration:none;font-weight:700">Review in Compex Admin</a></p>`,
+  );
 }
 
 export function rfqConfirmationEmail(
@@ -466,7 +484,26 @@ export function followUpEmail(
 }
 
 export function verificationEmail(token: string, baseUrl: string): string {
-  return `<p>Verify your email: <a href="${baseUrl}/verify-email?token=${token}">Click here</a></p><p>Expires in 24 hours.</p>`;
+  const url = `${baseUrl.replace(/\/$/, "")}/verify-email?token=${encodeURIComponent(token)}`;
+  return emailShell(
+    "Verify your Compex Solution account",
+    "Confirm your email to activate your Compex Solution customer account.",
+    `<p style="margin:0 0 8px;color:#1769E0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Account security</p>
+      <h1 style="margin:0 0 16px;color:#0B1F3A;font-size:28px;line-height:1.2">Confirm your email address</h1>
+      <p style="margin:0 0 22px;font-size:16px;line-height:1.6">Thanks for creating a Compex Solution customer account. Confirm this email address to activate your account and access your sourcing portal.</p>
+      <p style="margin:0 0 26px"><a href="${escapeHtml(url)}" style="display:inline-block;background:#1769E0;color:#fff;padding:13px 22px;border-radius:7px;text-decoration:none;font-weight:700">Verify email address</a></p>
+      <p style="margin:0 0 10px;font-size:13px;line-height:1.6;color:#667085">This verification link expires in 24 hours.</p>
+      <p style="margin:0;font-size:12px;line-height:1.6;color:#98A2B3;word-break:break-all">If the button does not work, copy and paste this link:<br>${escapeHtml(url)}</p>`,
+  );
+}
+
+export function verificationEmailText(token: string, baseUrl: string): string {
+  const url = `${baseUrl.replace(/\/$/, "")}/verify-email?token=${encodeURIComponent(token)}`;
+  return `Confirm your Compex Solution email address\n\nActivate your customer account by opening this link:\n${url}\n\nThis link expires in 24 hours.`;
+}
+
+export function enquiryAcknowledgementEmailText(customerName: string, referenceNumber: string): string {
+  return `Dear ${customerName},\n\nThank you for contacting Compex Solution. Your enquiry has been received.\n\nReference: ${referenceNumber}\n\nOur sales team will review it and reply within one business day. You can reply directly to this email or contact sales@compexsolution.com.`;
 }
 
 export function accountSetupEmail(token: string, baseUrl: string): string {

@@ -2,7 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { env } from "../../config/env.js";
 import { auditInTx } from "../../lib/audit.js";
-import { describeEmailError, enquiryAcknowledgementEmail, sendEmailWithRetry, websiteEnquiryEmail } from "../../lib/email.js";
+import { describeEmailError, enquiryAcknowledgementEmail, enquiryAcknowledgementEmailText, sendEmailWithRetry, websiteEnquiryEmail } from "../../lib/email.js";
 import { prisma } from "../../lib/prisma.js";
 import { withTimeout } from "../../lib/async.js";
 import { describeError } from "../../lib/safe-log.js";
@@ -195,6 +195,7 @@ async function sendAcknowledgement(lead: { id: string; referenceNumber: string |
       idempotencyKey: `enquiry-ack/${lead.id}`,
       subject: `We received your enquiry — ${lead.referenceNumber}`,
       html: enquiryAcknowledgementEmail(input.contactName, lead.referenceNumber!),
+      text: enquiryAcknowledgementEmailText(input.contactName, lead.referenceNumber!),
     }), 15_000, "Enquiry acknowledgement");
   } catch (error) {
     console.error(JSON.stringify({

@@ -22,6 +22,7 @@ vi.mock("../../src/lib/email.js", async () => ({
   sendEmailWithRetry: mocks.sendEmail,
   websiteEnquiryEmail: mocks.websiteEnquiryEmail,
   enquiryAcknowledgementEmail: vi.fn(() => "<html>ack</html>"),
+  enquiryAcknowledgementEmailText: vi.fn(() => "ack"),
 }));
 vi.mock("../../src/lib/prisma.js", () => ({
   prisma: {

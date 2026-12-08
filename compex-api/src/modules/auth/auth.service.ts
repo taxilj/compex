@@ -6,7 +6,7 @@ import {
   generateRefreshTokenRaw,
   hashToken,
 } from "../../lib/jwt.js";
-import { emailFailureReason, sendEmailWithRetry, verificationEmail } from "../../lib/email.js";
+import { emailFailureReason, sendEmailWithRetry, verificationEmail, verificationEmailText } from "../../lib/email.js";
 import { Errors } from "../../lib/errors.js";
 import { audit, auditInTx } from "../../lib/audit.js";
 import { env } from "../../config/env.js";
@@ -78,6 +78,7 @@ export async function register(input: RegisterInput, ipAddress?: string) {
         to: input.email,
         subject: "Verify your Compex Solution account",
         html: verificationEmail(verifyToken, env.CORS_ORIGIN),
+        text: verificationEmailText(verifyToken, env.CORS_ORIGIN),
         testActionUrl: `${env.CORS_ORIGIN}/verify-email?token=${encodeURIComponent(verifyToken)}`,
         idempotencyKey: `auth-verification/${user.user.id}/${hashToken(verifyToken)}`,
       }),
@@ -134,6 +135,7 @@ export async function resendVerificationEmail(email: string, ipAddress?: string)
         to: email,
         subject: "Verify your Compex Solution account",
         html: verificationEmail(verifyToken, env.CORS_ORIGIN),
+        text: verificationEmailText(verifyToken, env.CORS_ORIGIN),
         testActionUrl: `${env.CORS_ORIGIN}/verify-email?token=${encodeURIComponent(verifyToken)}`,
         idempotencyKey: `auth-verification/${user.id}/${hashToken(verifyToken)}`,
       }),
