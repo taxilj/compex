@@ -27,6 +27,6 @@ describe("website enquiry email template", () => {
     });
 
     expect(html).toContain("<strong>Origin</strong>");
-    expect(html).toContain("Compex website (compex-frontend.vercel.app)");
+    expect(html).toContain("Compex website (compexsolution.com)");
   });
 });

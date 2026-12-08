@@ -87,7 +87,7 @@ async function fetchWithRefresh(path: string, init?: RequestInit, timeoutMs?: nu
 
   let res = await makeReq();
 
-  const isPublicAuthRequest = path === "/auth/login" || path === "/auth/register" || path === "/auth/verify-email" || path === "/auth/complete-account-setup";
+  const isPublicAuthRequest = path === "/auth/login" || path === "/auth/register" || path === "/auth/verify-email" || path === "/auth/resend-verification" || path === "/auth/complete-account-setup";
 
   if (res.status === 401 && !isPublicAuthRequest) {
     try {

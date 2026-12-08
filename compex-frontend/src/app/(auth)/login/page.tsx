@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Lock } from "lucide-react";
-import { login, register } from "@/lib/api/auth";
+import { login, register, resendVerification } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 
 export default function LoginPage() {
@@ -20,6 +20,10 @@ export default function LoginPage() {
   const [regFieldErrors, setRegFieldErrors] = useState<Record<string, string>>({});
   const [regLoading, setRegLoading] = useState(false);
   const [regSuccess, setRegSuccess] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState("");
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const [regSuccessMessage, setRegSuccessMessage] = useState("Registration successful. Please check your inbox and spam folder for the verification email.");
 
   function validateRegForm(): Record<string, string> {
     const errors: Record<string, string> = {};
@@ -71,7 +75,7 @@ export default function LoginPage() {
       const parts = regForm.contactPerson.trim().split(" ");
       const firstName = parts[0] ?? regForm.contactPerson;
       const lastName = parts.slice(1).join(" ") || "-";
-      await register({
+      const result = await register({
         firstName,
         lastName,
         email: regForm.email,
@@ -81,6 +85,10 @@ export default function LoginPage() {
         gstin: regForm.gstin || undefined,
         city: regForm.city || undefined,
       });
+      setRegisteredEmail(regForm.email.trim().toLowerCase());
+      setRegSuccessMessage(result.message.includes("could not send")
+        ? "Your account was created, but the first email could not be delivered. Use the resend button below."
+        : "Registration successful. Please check your inbox and spam folder for the verification email.");
       setRegSuccess(true);
     } catch (err) {
       if (err instanceof ApiError) {
@@ -187,7 +195,27 @@ export default function LoginPage() {
           {regSuccess ? (
             <div className="bg-green-50 border border-green-200 rounded-lg p-6 text-center">
               <p className="font-label-md text-green-700 mb-2">Account created successfully!</p>
-              <p className="font-body-sm text-green-600">Email verification is required before sign-in. If the verification message does not arrive, contact support.</p>
+              <p className="font-body-sm text-green-600">{regSuccessMessage}</p>
+              <button
+                type="button"
+                disabled={resendLoading}
+                onClick={async () => {
+                  setResendLoading(true);
+                  setResendMessage(null);
+                  try {
+                    const result = await resendVerification(registeredEmail);
+                    setResendMessage(result.message);
+                  } catch (err) {
+                    setResendMessage(err instanceof ApiError ? err.message : "We could not resend the email. Please try again.");
+                  } finally {
+                    setResendLoading(false);
+                  }
+                }}
+                className="mt-4 rounded-lg border border-[#1769E0] px-4 py-2 font-label-md text-[#1769E0] disabled:opacity-60"
+              >
+                {resendLoading ? "Sending…" : "Resend verification email"}
+              </button>
+              {resendMessage && <p className="mt-3 text-sm text-green-700">{resendMessage}</p>}
             </div>
           ) : (
             <form noValidate onSubmit={handleRegister} className="grid grid-cols-1 md:grid-cols-2 gap-4">

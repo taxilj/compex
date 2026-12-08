@@ -35,6 +35,13 @@ export function register(data: {
   });
 }
 
+export function resendVerification(email: string) {
+  return apiFetch<{ message: string }>("/auth/resend-verification", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
 export function logout() {
   return apiFetch<{ message: string }>("/auth/logout", { method: "POST" });
 }

@@ -6,7 +6,7 @@ import {
   generateRefreshTokenRaw,
   hashToken,
 } from "../../lib/jwt.js";
-import { emailFailureReason, sendEmail, verificationEmail } from "../../lib/email.js";
+import { emailFailureReason, sendEmailWithRetry, verificationEmail } from "../../lib/email.js";
 import { Errors } from "../../lib/errors.js";
 import { audit, auditInTx } from "../../lib/audit.js";
 import { env } from "../../config/env.js";
@@ -74,11 +74,12 @@ export async function register(input: RegisterInput, ipAddress?: string) {
 
   try {
     await withTimeout(
-      sendEmail({
+      sendEmailWithRetry({
         to: input.email,
         subject: "Verify your Compex Solution account",
         html: verificationEmail(verifyToken, env.CORS_ORIGIN),
         testActionUrl: `${env.CORS_ORIGIN}/verify-email?token=${encodeURIComponent(verifyToken)}`,
+        idempotencyKey: `auth-verification/${user.user.id}/${hashToken(verifyToken)}`,
       }),
       EMAIL_SEND_TIMEOUT_MS,
       "registration verification email",
@@ -129,11 +130,12 @@ export async function resendVerificationEmail(email: string, ipAddress?: string)
 
   try {
     await withTimeout(
-      sendEmail({
+      sendEmailWithRetry({
         to: email,
         subject: "Verify your Compex Solution account",
         html: verificationEmail(verifyToken, env.CORS_ORIGIN),
         testActionUrl: `${env.CORS_ORIGIN}/verify-email?token=${encodeURIComponent(verifyToken)}`,
+        idempotencyKey: `auth-verification/${user.id}/${hashToken(verifyToken)}`,
       }),
       EMAIL_SEND_TIMEOUT_MS,
       "resend verification email",

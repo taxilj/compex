@@ -176,8 +176,12 @@ export async function createWebsiteEnquiry(
     }));
   }
 
-  // Not awaited: the visitor's response must not wait on a second email.
-  if (env.ENQUIRY_ACK_ENABLED) void sendAcknowledgement(lead, input);
+  // Keep this send inside the request lifecycle. A detached promise can be
+  // terminated when Render finishes the request or replaces the instance,
+  // which is why sales received the enquiry while the customer did not.
+  // sendAcknowledgement catches its own errors, so the saved enquiry remains
+  // successful even if the provider rejects this second message.
+  if (env.ENQUIRY_ACK_ENABLED) await sendAcknowledgement(lead, input);
 
   return { lead, duplicate: false as const };
 }
@@ -185,13 +189,13 @@ export async function createWebsiteEnquiry(
 // Best-effort: the sales notification is the record of truth, so an ack failure is only logged.
 async function sendAcknowledgement(lead: { id: string; referenceNumber: string | null }, input: WebsiteEnquiryInput) {
   try {
-    await sendEmailWithRetry({
+    await withTimeout(sendEmailWithRetry({
       to: input.contactEmail,
       replyTo: env.ENQUIRY_NOTIFICATION_TO,
       idempotencyKey: `enquiry-ack/${lead.id}`,
       subject: `We received your enquiry — ${lead.referenceNumber}`,
       html: enquiryAcknowledgementEmail(input.contactName, lead.referenceNumber!),
-    });
+    }), 15_000, "Enquiry acknowledgement");
   } catch (error) {
     console.error(JSON.stringify({
       event: "website_enquiry_ack_failed",

@@ -295,4 +295,24 @@ describe("website enquiry intake", () => {
     expect(errorSpy.mock.calls.flat().join(" ")).not.toContain("asha@example.com");
     errorSpy.mockRestore();
   });
+
+  it("waits for the acknowledgement send before returning", async () => {
+    mocks.env.ENQUIRY_ACK_ENABLED = true;
+    let resolveAck!: (value: { messageId: string }) => void;
+    mocks.sendEmail
+      .mockResolvedValueOnce({ messageId: "m1" })
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveAck = resolve; }));
+
+    let completed = false;
+    const resultPromise = createWebsiteEnquiry(WebsiteEnquirySchema.parse(contact), undefined, {})
+      .then((result) => { completed = true; return result; });
+    await vi.waitFor(() => expect(mocks.sendEmail).toHaveBeenCalledTimes(2));
+    expect(completed).toBe(false);
+
+    resolveAck({ messageId: "m2" });
+    const result = await resultPromise;
+    expect(result.duplicate).toBe(false);
+    expect(completed).toBe(true);
+    expect(mocks.sendEmail).toHaveBeenCalledTimes(2);
+  });
 });

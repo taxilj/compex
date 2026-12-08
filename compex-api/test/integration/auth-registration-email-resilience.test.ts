@@ -3,12 +3,12 @@ import type { FastifyInstance } from "fastify";
 import { randomUUID } from "node:crypto";
 
 // Mirrors auth-verification-link.test.ts's mocking pattern: replace only
-// sendEmail so every other export (verificationEmail, accountSetupEmail,
+// sendEmailWithRetry so every other export (verificationEmail, accountSetupEmail,
 // etc.) keeps its real implementation.
 const sendEmailMock = vi.fn();
 vi.mock("../../src/lib/email.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../src/lib/email.js")>();
-  return { ...actual, sendEmail: sendEmailMock };
+  return { ...actual, sendEmailWithRetry: sendEmailMock };
 });
 
 function delay(ms: number): Promise<{ messageId?: string }> {

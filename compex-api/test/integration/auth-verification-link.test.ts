@@ -10,7 +10,7 @@ process.env.CORS_ORIGIN = "https://compex-frontend.vercel.app";
 const sendEmailMock = vi.fn().mockResolvedValue(undefined);
 vi.mock("../../src/lib/email.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../src/lib/email.js")>();
-  return { ...actual, sendEmail: sendEmailMock };
+  return { ...actual, sendEmailWithRetry: sendEmailMock };
 });
 
 describe("registration verification link", () => {
