@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { listProducts, type BackendProduct } from "@/lib/api/products";
 import { ProductCard } from "@/components/products/ProductCard";
+import { Reveal } from "@/components/ui/Reveal";
 
 const FEATURED_LIMIT = 8;
 
@@ -112,8 +113,10 @@ export function FeaturedProducts() {
           </p>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {products.map((product, index) => (
+              <Reveal key={product.id} delay={Math.min(index * 55, 330)}>
+                <ProductCard product={product} />
+              </Reveal>
             ))}
           </div>
         )}
