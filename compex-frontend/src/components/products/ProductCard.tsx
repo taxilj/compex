@@ -13,13 +13,13 @@ export function ProductCard({ product }: ProductCardProps) {
   const image = product.images[0];
 
   return (
-    <div className="group bg-white border border-[#E4E7EC] rounded flex flex-col hover:border-[#1769E0] transition-colors">
+    <div className="interactive-lift group bg-white border border-[#E4E7EC] rounded flex flex-col hover:border-[#1769E0]">
       <Link href={detailHref} className="flex flex-col flex-1 min-w-0">
         <div className="aspect-square w-full bg-[#f0f3ff] border-b border-[#E4E7EC] flex items-center justify-center overflow-hidden">
           <ImageWithFallback
             src={image}
             alt={product.name ?? product.mpn}
-            className="w-full h-full object-contain p-4"
+            className="w-full h-full object-contain p-4 transition-transform duration-500 ease-out group-hover:scale-105"
             width={240}
             height={240}
             fallback={<Package size={32} className="text-[#0B1F3A]/20" />}
