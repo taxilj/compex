@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { listCategories, peekCategories, type CategoryWithChildren } from "@/lib/api/products";
+import { Reveal } from "@/components/ui/Reveal";
 
 const SLOW_HINT_MS = 4_000;
 const SKELETON_CARDS = 4;
@@ -66,10 +67,10 @@ export function CategorySection() {
   return (
     <section className="py-16 px-4 md:px-8 border-b border-[#E4E7EC]">
       <div className="max-w-[1280px] mx-auto">
-        <div className="flex items-baseline justify-between mb-8">
+        <Reveal className="flex items-baseline justify-between mb-8">
           <h2 className="font-headline-lg text-[#0B1F3A]">Browse by Category</h2>
           <Link href="/categories" className="font-label-md text-[#1769E0] hover:underline whitespace-nowrap">View all →</Link>
-        </div>
+        </Reveal>
 
         {loading && (
           <div aria-busy="true">
@@ -109,21 +110,23 @@ export function CategorySection() {
           // auto-fit + minmax fills the row with however many cards actually
           // exist instead of reserving a fixed column count -- 2 categories
           // stretch to fill the width instead of leaving empty grey tracks.
-          <div
-            className="grid gap-px bg-[#E4E7EC] border border-[#E4E7EC]"
-            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}
-          >
+          <Reveal delay={80}>
+            <div
+              className="grid gap-px bg-[#E4E7EC] border border-[#E4E7EC]"
+              style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}
+            >
             {categories.map((cat) => (
               <Link
                 key={cat.id}
                 href={`/products?categoryId=${encodeURIComponent(cat.id)}`}
-                className="bg-white p-5 hover:bg-[#f0f3ff] transition-colors group"
+                className="interactive-lift bg-white p-5 hover:bg-[#f0f3ff] group"
               >
                 <h3 className="font-label-md text-[#111c2d] group-hover:text-[#1769E0]">{cat.name}</h3>
                 <p className="font-body-sm text-[#44474d] mt-1">{cat._count.products} product{cat._count.products !== 1 ? "s" : ""}</p>
               </Link>
             ))}
-          </div>
+            </div>
+          </Reveal>
         )}
       </div>
     </section>
