@@ -181,3 +181,76 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-visual-animated { animation: none; }
 }
+
+/* Premium motion system — transform/opacity only to keep scrolling smooth. */
+.reveal-on-scroll {
+  --reveal-delay: 0ms;
+}
+
+.reveal-on-scroll.is-hidden {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+.reveal-on-scroll.is-revealed {
+  animation: reveal-up 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay) both;
+}
+
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-grid-backdrop {
+  background-image: linear-gradient(rgba(23, 105, 224, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 105, 224, 0.055) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to right, black, transparent 82%);
+  animation: grid-drift 18s linear infinite;
+}
+
+.hero-orb {
+  background: radial-gradient(circle, rgba(36, 111, 231, 0.18), rgba(36, 111, 231, 0) 68%);
+  animation: orb-breathe 7s ease-in-out infinite;
+}
+
+@keyframes grid-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(42px, 42px, 0); }
+}
+
+@keyframes orb-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+.interactive-lift {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms ease, border-color 220ms ease, background-color 220ms ease;
+}
+
+.interactive-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 30px rgba(11, 31, 58, 0.09);
+}
+
+.button-interactive {
+  transition: transform 180ms ease, box-shadow 220ms ease, background-color 220ms ease, color 220ms ease;
+}
+
+.button-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(23, 105, 224, 0.2);
+}
+
+.button-interactive:active { transform: translateY(0) scale(0.98); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll.is-hidden { opacity: 1; transform: none; }
+  .reveal-on-scroll.is-revealed,
+  .hero-grid-backdrop,
+  .hero-orb { animation: none; }
+  .interactive-lift:hover,
+  .button-interactive:hover,
+  .button-interactive:active { transform: none; }
+}
