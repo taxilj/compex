@@ -24,7 +24,6 @@ const columns = [
     heading: "Sourcing",
     links: [
       { href: "/sourcing", label: "How Sourcing Works" },
-      { href: "/suppliers", label: "Sourcing Network" },
       { href: "/services", label: "Services" },
       { href: "/industries", label: "Industries We Serve" },
     ],
@@ -55,13 +54,21 @@ const columns = [
       { href: "/register", label: "Create an Account" },
     ],
   },
+  {
+    heading: "Legal",
+    links: [
+      { href: "/terms-and-conditions", label: "Terms & Conditions" },
+      { href: "/privacy-policy", label: "Privacy Policy" },
+      { href: "/cookie-notice", label: "Cookie Notice" },
+    ],
+  },
 ];
 
 export default function PublicFooter() {
   return (
     <footer className="w-full bg-[#0B1F3A] text-[#afc6ff] py-14 mt-16">
       <div className="max-w-[1440px] mx-auto px-4 md:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-7 gap-x-8 gap-y-10 pb-10 border-b border-white/10">
+        <div className="grid grid-cols-2 md:grid-cols-8 gap-x-8 gap-y-10 pb-10 border-b border-white/10">
           <div className="col-span-2 md:col-span-2 space-y-4">
             <Link href="/" className="flex items-center gap-2.5 w-fit">
               <Image
@@ -72,8 +79,10 @@ export default function PublicFooter() {
                 className="h-10 w-auto rounded-sm bg-white p-0.5"
               />
             </Link>
-            <p className="font-body-sm max-w-xs">
-              Industrial electronic component sourcing. Search a part, submit your requirement, and Compex sources it for you.
+            <p className="font-body-sm max-w-xs space-y-1">
+              <span className="block">Global Electronic Component Sourcing.</span>
+              <span className="block">Delivered Across India.</span>
+              <span className="block">Authentic components. Competitive pricing. Global sourcing. Local delivery.</span>
             </p>
             <address className="font-body-sm not-italic max-w-xs space-y-2">
               <p>{COMPANY_LEGAL_NAME}</p>
