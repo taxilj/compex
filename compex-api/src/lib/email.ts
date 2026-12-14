@@ -196,6 +196,11 @@ export async function sendEmail(opts: EmailOptions): Promise<{ messageId?: strin
 const RETRY_DELAYS_MS = [500, 2000];
 const RETRY_BUDGET_MS = 30_000;
 
+// Email clients cannot resolve the frontend's relative `/compex-logo.jpeg`
+// path. Keep this as an absolute HTTPS URL so Gmail/Outlook can fetch the
+// same approved brand asset from the live website.
+const EMAIL_LOGO_URL = "https://www.compexsolution.com/compex-logo.jpeg";
+
 
 // Safe diagnostics only -- never error.message/.response/.hostname/.address,
 // which can echo recipients, message content or connection details.
@@ -287,7 +292,7 @@ function emailShell(title: string, preheader: string, content: string): string {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${escapeHtml(preheader)}</div>
 <table role="presentation" style="width:100%;border-collapse:collapse;background:#F4F7FB"><tr><td style="padding:28px 12px">
   <table role="presentation" style="width:100%;max-width:640px;margin:0 auto;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #E4E7EC;border-radius:14px;overflow:hidden">
-    <tr><td style="padding:24px 30px;background:#0B1F3A"><table role="presentation" style="width:100%;border-collapse:collapse"><tr><td style="width:46px;vertical-align:middle"><div style="width:38px;height:38px;border-radius:10px;background:#1769E0;color:#fff;font-size:18px;font-weight:700;line-height:38px;text-align:center">CX</div></td><td style="vertical-align:middle"><div style="color:#fff;font-size:19px;font-weight:700">Compex Solution</div><div style="margin-top:3px;color:#C9D9FB;font-size:12px">Electronic component sourcing &amp; procurement</div></td></tr></table></td></tr>
+    <tr><td style="padding:18px 30px;background:#fff;border-bottom:4px solid #0B1F3A"><table role="presentation" style="width:100%;border-collapse:collapse"><tr><td style="width:150px;vertical-align:middle"><img src="${EMAIL_LOGO_URL}" alt="Compex Solution" width="140" style="display:block;width:140px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none" /></td><td style="vertical-align:middle;padding-left:16px"><div style="color:#0B1F3A;font-size:19px;font-weight:700">Compex Solution</div><div style="margin-top:3px;color:#667085;font-size:12px">Electronic component sourcing &amp; procurement</div></td></tr></table></td></tr>
     <tr><td style="padding:34px 30px">${content}</td></tr>
     <tr><td style="padding:18px 30px;background:#F8FAFC;border-top:1px solid #EAECF0;color:#667085;font-size:12px;line-height:1.6;text-align:center">Compex Solution Pvt. Ltd. &nbsp;|&nbsp; <a href="mailto:sales@compexsolution.com" style="color:#1769E0;text-decoration:none">sales@compexsolution.com</a><br>Industrial electronic component sourcing from Gandhinagar, Gujarat</td></tr>
   </table>

@@ -13,6 +13,26 @@ vi.mock("../../src/lib/prisma.js", () => ({ prisma: {} }));
 import { enquiryAcknowledgementEmail, enquiryAcknowledgementEmailText, websiteEnquiryEmail } from "../../src/lib/email.js";
 
 describe("website enquiry email template", () => {
+  it("uses the live Compex logo instead of a browser icon", () => {
+    const notification = websiteEnquiryEmail({
+      referenceNumber: "ENQ-2026-000001",
+      source: "CONTACT",
+      submittedAt: "2026-11-26T05:27:16.445Z",
+      contactName: "Demo Buyer",
+      companyName: "Demo Company",
+      contactEmail: "buyer@example.com",
+      message: "Please quote.",
+      items: [],
+      adminUrl: "https://www.compexsolution.com/admin/leads",
+    });
+    const acknowledgement = enquiryAcknowledgementEmail("Demo Buyer", "ENQ-2026-000001");
+
+    for (const html of [notification, acknowledgement]) {
+      expect(html).toContain('src="https://www.compexsolution.com/compex-logo.jpeg"');
+      expect(html).toContain('alt="Compex Solution"');
+    }
+  });
+
   it("clearly identifies sales notifications as website enquiries", () => {
     const html = websiteEnquiryEmail({
       referenceNumber: "RFQ-2026-000002",
