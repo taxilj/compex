@@ -12,9 +12,9 @@ function sourceMark(source: RoboticsSource) {
   return source === "Gausium" ? "GA" : source === "KEENON" ? "KE" : "PU";
 }
 
-function ProductVisual({ product }: { product: RoboticsProduct }) {
+function ProductVisual({ product, compact = false }: { product: RoboticsProduct; compact?: boolean }) {
   return (
-    <div className="relative min-h-[340px] overflow-hidden rounded-2xl bg-[#081b35] p-7 text-white shadow-inner" role="img" aria-label={`${product.name} product visual from ${product.source}`}>
+    <div className={`relative overflow-hidden rounded-2xl bg-[#081b35] p-6 text-white shadow-inner ${compact ? "min-h-[250px]" : "min-h-[340px]"}`} role="img" aria-label={`${product.name} product visual from ${product.source}`}>
       <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#1769E0]/35 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-[#35b6ff]/20 blur-3xl" />
       <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "linear-gradient(rgba(125,182,255,.28) 1px, transparent 1px), linear-gradient(90deg, rgba(125,182,255,.28) 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
@@ -22,13 +22,13 @@ function ProductVisual({ product }: { product: RoboticsProduct }) {
         <span className="rounded-md border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs tracking-[0.16em] text-[#b8d6ff]">{sourceMark(product.source)} / ROBOTICS</span>
         <Bot className="text-[#7db6ff]" size={28} aria-hidden="true" />
       </div>
-      <div className="relative flex min-h-[250px] flex-col items-center justify-center text-center">
-        <div className="relative flex h-36 w-36 items-center justify-center rounded-[2.5rem] border border-[#7db6ff]/40 bg-gradient-to-br from-[#2b7cf0] to-[#0d2a50] shadow-[0_18px_50px_rgba(23,105,224,.35)]">
-          <div className="absolute inset-4 rounded-[1.75rem] border border-white/15" />
-          <Bot size={76} strokeWidth={1.4} className="text-white" aria-hidden="true" />
+      <div className={`relative flex flex-col items-center justify-center text-center ${compact ? "min-h-[165px]" : "min-h-[250px]"}`}>
+        <div className={`relative flex items-center justify-center rounded-[2.5rem] border border-[#7db6ff]/40 bg-gradient-to-br from-[#2b7cf0] to-[#0d2a50] shadow-[0_18px_50px_rgba(23,105,224,.35)] ${compact ? "h-24 w-24" : "h-36 w-36"}`}>
+          <div className={`absolute rounded-[1.75rem] border border-white/15 ${compact ? "inset-3" : "inset-4"}`} />
+          <Bot size={compact ? 52 : 76} strokeWidth={1.4} className="text-white" aria-hidden="true" />
           <span className="absolute -bottom-3 rounded-full bg-[#12B76A] px-3 py-1 font-mono text-[10px] font-bold tracking-[0.14em] text-white">AUTONOMOUS</span>
         </div>
-        <p className="mt-7 font-mono text-[11px] tracking-[0.24em] text-[#7db6ff]">PRODUCT PLATFORM</p>
+        <p className={`${compact ? "mt-4" : "mt-7"} font-mono text-[11px] tracking-[0.24em] text-[#7db6ff]`}>PRODUCT PLATFORM</p>
         <p className="mt-2 max-w-sm font-headline-md text-white">{product.name}</p>
       </div>
       <div className="relative flex items-center justify-between border-t border-white/15 pt-4 font-mono text-[11px] text-[#b8c8dd]"><span>{product.category}</span><span>COMPEX SOURCE</span></div>
@@ -40,7 +40,6 @@ export default function RoboticsCatalogue({ products }: { products: RoboticsProd
   const [source, setSource] = useState<RoboticsSource>(sourceFilters[0]);
   const [category, setCategory] = useState("All categories");
   const [query, setQuery] = useState("");
-  const [selectedSlug, setSelectedSlug] = useState(products[0]?.slug ?? "");
 
   const sourceProducts = useMemo(() => products.filter((product) => product.source === source), [products, source]);
   const sourceCategories = useMemo(() => Array.from(new Set(sourceProducts.map((product) => product.category))).sort(), [sourceProducts]);
@@ -52,14 +51,10 @@ export default function RoboticsCatalogue({ products }: { products: RoboticsProd
       return matchesCategory && matchesQuery;
     });
   }, [category, query, sourceProducts]);
-  const selectedProduct = useMemo(() => sourceProducts.find((product) => product.slug === selectedSlug) ?? filteredProducts[0] ?? sourceProducts[0], [filteredProducts, selectedSlug, sourceProducts]);
-
   function chooseSource(nextSource: RoboticsSource) {
-    const firstProduct = products.find((product) => product.source === nextSource);
     setSource(nextSource);
     setCategory("All categories");
     setQuery("");
-    if (firstProduct) setSelectedSlug(firstProduct.slug);
   }
 
   return (
@@ -90,13 +85,11 @@ export default function RoboticsCatalogue({ products }: { products: RoboticsProd
           </div>
         </div>
 
-        {selectedProduct && <div className="mb-10 grid gap-6 rounded-2xl border border-[#dbe4f0] bg-white p-4 shadow-xl shadow-[#0B1F3A]/5 md:p-6 lg:grid-cols-[0.92fr_1.08fr] lg:p-7">
-          <ProductVisual product={selectedProduct} />
-          <div className="flex flex-col justify-between py-1 lg:py-4"><div><div className="flex flex-wrap items-center gap-3"><span className="font-label-sm uppercase tracking-[0.18em] text-[#1769E0]">{selectedProduct.source}</span><span className="tag">{selectedProduct.category}</span></div><h3 className="mt-4 font-display-lg text-[#0B1F3A]">{selectedProduct.name}</h3><p className="mt-4 max-w-xl font-body-lg leading-8 text-[#667085]">{selectedProduct.description}</p><div className="mt-7 grid gap-3 sm:grid-cols-2">{selectedProduct.highlights.map((highlight) => <div key={highlight} className="flex items-start gap-2 rounded-lg bg-[#f7f9fc] p-3 font-body-sm text-[#344054]"><CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[#1769E0]" aria-hidden="true" />{highlight}</div>)}</div></div><div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[#edf0f4] pt-6"><Link href={`/request-quote?roboticsModel=${encodeURIComponent(selectedProduct.name)}&manufacturer=${encodeURIComponent(selectedProduct.source)}`} className="button-interactive inline-flex items-center gap-2 rounded-lg bg-[#1769E0] px-5 py-3 font-label-md text-white hover:bg-[#1257b8]">Get a quote <ArrowUpRight size={16} aria-hidden="true" /></Link><a href={selectedProduct.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-[#dbe4f0] px-5 py-3 font-label-md text-[#344054] hover:border-[#1769E0] hover:text-[#1769E0]">Official product source <ExternalLink size={15} aria-hidden="true" /></a><span className="flex items-center gap-1.5 font-body-sm text-[#667085]"><ShieldCheck size={16} className="text-[#12B76A]" aria-hidden="true" /> Sourcing support by Compex</span></div></div>
-        </div>}
-
-        <div className="mb-4 flex items-center justify-between gap-4"><div><p className="font-headline-md text-[#0B1F3A]">{roboticsSources[source].shortName} products</p><p className="mt-1 font-body-sm text-[#667085]">Click a model to update the product overview above.</p></div><span className="font-mono text-xs text-[#667085]">{filteredProducts.length} SHOWN</span></div>
-        {filteredProducts.length > 0 ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{filteredProducts.map((product) => { const isSelected = selectedProduct?.slug === product.slug; return <button key={product.slug} type="button" onClick={() => setSelectedSlug(product.slug)} aria-pressed={isSelected} className={`group flex items-center gap-4 rounded-xl border p-4 text-left transition-all duration-200 ${isSelected ? "border-[#1769E0] bg-[#eef4ff] shadow-md" : "border-[#dbe4f0] bg-white hover:-translate-y-0.5 hover:border-[#1769E0] hover:shadow-md"}`}><span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold ${isSelected ? "bg-[#1769E0] text-white" : "bg-[#f0f3ff] text-[#1769E0]"}`}>{sourceMark(product.source)}</span><span className="min-w-0"><span className="block truncate font-headline-sm text-[#0B1F3A]">{product.name}</span><span className="mt-1 block truncate font-body-sm text-[#667085]">{product.category}</span></span><ChevronRight size={17} className={`ml-auto shrink-0 ${isSelected ? "text-[#1769E0]" : "text-[#98a2b3] group-hover:text-[#1769E0]"}`} aria-hidden="true" /></button>; })}</div> : <div className="rounded-xl border border-dashed border-[#b7c3d5] bg-white px-6 py-16 text-center"><Bot className="mx-auto text-[#1769E0]" size={32} aria-hidden="true" /><h3 className="mt-3 font-headline-sm text-[#0B1F3A]">No {source} models match those filters</h3><button type="button" onClick={() => { setCategory("All categories"); setQuery(""); }} className="mt-4 font-label-md text-[#1769E0] hover:underline">Clear filters</button></div>}
+        <div className="mb-4 flex items-center justify-between gap-4"><div><p className="font-headline-md text-[#0B1F3A]">{roboticsSources[source].shortName} products</p><p className="mt-1 font-body-sm text-[#667085]">Every product includes a visual, key details and a direct quote action.</p></div><span className="font-mono text-xs text-[#667085]">{filteredProducts.length} SHOWN</span></div>
+        {filteredProducts.length > 0 ? <div className="space-y-5">{filteredProducts.map((product) => <article key={product.slug} className="grid gap-6 rounded-2xl border border-[#dbe4f0] bg-white p-4 shadow-sm transition-shadow hover:shadow-lg md:p-6 lg:grid-cols-[300px_1fr]">
+          <ProductVisual product={product} compact />
+          <div className="flex flex-col justify-between py-1"><div><div className="flex flex-wrap items-center gap-3"><span className="font-label-sm uppercase tracking-[0.18em] text-[#1769E0]">{product.source}</span><span className="tag">{product.category}</span></div><h3 className="mt-3 font-headline-lg text-[#0B1F3A]">{product.name}</h3><p className="mt-3 max-w-3xl font-body-md leading-7 text-[#667085]">{product.description}</p><div className="mt-5 grid gap-3 sm:grid-cols-2">{product.highlights.map((highlight) => <div key={highlight} className="flex items-start gap-2 rounded-lg bg-[#f7f9fc] p-3 font-body-sm text-[#344054]"><CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[#1769E0]" aria-hidden="true" />{highlight}</div>)}</div></div><div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#edf0f4] pt-5"><Link href={`/request-quote?roboticsModel=${encodeURIComponent(product.name)}&manufacturer=${encodeURIComponent(product.source)}`} className="button-interactive inline-flex items-center gap-2 rounded-lg bg-[#1769E0] px-5 py-3 font-label-md text-white hover:bg-[#1257b8]">Get a quote <ArrowUpRight size={16} aria-hidden="true" /></Link><a href={product.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-[#dbe4f0] px-4 py-3 font-label-md text-[#344054] hover:border-[#1769E0] hover:text-[#1769E0]">Official source <ExternalLink size={15} aria-hidden="true" /></a><span className="flex items-center gap-1.5 font-body-sm text-[#667085]"><ShieldCheck size={16} className="text-[#12B76A]" aria-hidden="true" /> Compex sourcing support</span></div></div>
+        </article>)}</div> : <div className="rounded-xl border border-dashed border-[#b7c3d5] bg-white px-6 py-16 text-center"><Bot className="mx-auto text-[#1769E0]" size={32} aria-hidden="true" /><h3 className="mt-3 font-headline-sm text-[#0B1F3A]">No {source} models match those filters</h3><button type="button" onClick={() => { setCategory("All categories"); setQuery(""); }} className="mt-4 font-label-md text-[#1769E0] hover:underline">Clear filters</button></div>}
       </div>
     </section>
   );
