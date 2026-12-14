@@ -13,6 +13,7 @@ import { createElement14Fetcher } from "./fetchers/element14-fetcher.js";
 import { createDigiKeyFetcher } from "./fetchers/digikey-fetcher.js";
 import { DIGIKEY_MANUFACTURER_IMPORT_SOURCE, importDigiKeyManufacturers } from "./digikey-manufacturer-import.js";
 import { importDigiKeyStarterCatalog } from "./digikey-starter-catalog-import.js";
+import { DIGIKEY_MANUFACTURER_CATALOG_IMPORT_SOURCE, importDigiKeyManufacturerCatalog } from "./digikey-manufacturer-catalog-import.js";
 import { runImport } from "./run-import.js";
 import { PRODUCT_INCLUDE } from "../catalog/product-search.js";
 import { safeErr } from "../../lib/safe-log.js";
@@ -168,6 +169,33 @@ export async function adminCatalogImportRoutes(app: FastifyInstance): Promise<vo
       return reply.status(502).send({
         success: false,
         error: { code: "DIGIKEY_STARTER_IMPORT_FAILED", message: "DigiKey starter catalogue import failed. Check the approved DigiKey API configuration and retry." },
+      });
+    }
+  });
+
+  app.post("/digikey/manufacturer-products", async (req, reply) => {
+    const { manufacturerName, pages } = z.object({
+      manufacturerName: z.string().trim().min(1).max(120).default("Espressif Systems"),
+      // 20 pages = at most 1,000 records per run. DigiKey's search API is
+      // paginated and quota-bound; this prevents an accidental unbounded crawl.
+      pages: z.coerce.number().int().min(1).max(20).default(20),
+    }).parse(req.body ?? {});
+
+    try {
+      const result = await importDigiKeyManufacturerCatalog(manufacturerName, pages);
+      audit({
+        userId: req.user!.id,
+        action: "catalog.digikey_manufacturer_imported",
+        entityType: "catalog_import_run",
+        entityId: result.runId,
+        newValue: result,
+      });
+      return reply.status(201).send(ok(result));
+    } catch (err) {
+      req.log.error({ ...safeErr(err), source: DIGIKEY_MANUFACTURER_CATALOG_IMPORT_SOURCE }, "DigiKey manufacturer catalogue import failed");
+      return reply.status(502).send({
+        success: false,
+        error: { code: "DIGIKEY_MANUFACTURER_IMPORT_FAILED", message: "DigiKey manufacturer catalogue import failed. Check the approved DigiKey API configuration and manufacturer name." },
       });
     }
   });
