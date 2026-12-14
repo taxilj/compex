@@ -215,7 +215,7 @@ export default function AdminCatalogImportPage() {
         <label className="border-2 border-dashed border-[#E4E7EC] rounded-lg p-10 flex flex-col items-center justify-center text-center cursor-pointer hover:border-[#1769E0] transition-colors">
           {uploading ? <Loader2 size={32} className="animate-spin text-[#1769E0] mb-3" /> : <UploadCloud size={32} className="text-[#44474d] mb-3" />}
           <p className="font-label-md text-[#111c2d] mb-1">{uploading ? "Importing…" : "Click to upload a CSV or XLSX file"}</p>
-          <p className="font-body-sm text-[#44474d]">Columns: mpn, manufacturer, name, description, category, package, mounting, lifecycle, datasheet</p>
+          <p className="font-body-sm text-[#44474d]">Supports standard catalogue CSV/XLSX and DigiKey RF exports, including Mfr Part #, datasheet, image, technical specifications and private offer snapshots.</p>
           <input ref={fileInput} type="file" accept=".csv,.xlsx" onChange={handleUpload} disabled={uploading} className="hidden" />
         </label>
       </div>
