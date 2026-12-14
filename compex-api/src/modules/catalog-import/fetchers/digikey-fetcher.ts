@@ -64,6 +64,12 @@ export interface DigiKeyStarterCatalogTarget {
   keywords: string;
 }
 
+export interface DigiKeyManufacturerCatalogTarget {
+  manufacturerId: number;
+  manufacturerName: string;
+  keywords: string;
+}
+
 // Module-level token cache — a client-credentials token is valid for the
 // whole process, not per-request; refetching on every lookup would burn
 // rate limit for no reason. Cleared (implicitly) on process restart.
@@ -225,6 +231,59 @@ export function createDigiKeyStarterCatalogFetcher(
       const body = (await res.json()) as DigiKeyKeywordSearchResponse;
       const items = (body.Products ?? [])
         .map((product) => ({ ...mapDigiKeyProduct(toDigiKeyProduct(product)), category: target.categoryName }))
+        .filter((item) => item.mpn.length > 0);
+
+      return {
+        items,
+        nextCursor: items.length === 50 && page + 1 < pages ? String(page + 1) : undefined,
+      };
+    },
+  };
+}
+
+// DigiKey exposes a manufacturer filter on KeywordSearch. This importer uses
+// that first-party filter and bounded pagination rather than scraping a
+// distributor page or pretending that the search API is a licensed full-dump
+// feed. The caller controls the maximum number of 50-item pages.
+export function createDigiKeyManufacturerCatalogFetcher(
+  target: DigiKeyManufacturerCatalogTarget,
+  pages: number,
+): CatalogFetcher {
+  return {
+    source: "DIGIKEY_MANUFACTURER",
+    async fetch(cursor?: string): Promise<{ items: RawCatalogItem[]; nextCursor?: string }> {
+      const page = cursor ? Number.parseInt(cursor, 10) : 0;
+      if (!Number.isInteger(page) || page < 0 || page >= pages) return { items: [] };
+
+      const token = await getAccessToken();
+      const res = await fetch(KEYWORD_SEARCH_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "X-DIGIKEY-Client-Id": env.DIGIKEY_CLIENT_ID ?? "",
+          "X-DIGIKEY-Locale-Site": "IN",
+          "X-DIGIKEY-Locale-Language": "en",
+          "X-DIGIKEY-Locale-Currency": "INR",
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          Keywords: target.keywords,
+          Limit: 50,
+          Offset: page * 50,
+          FilterOptionsRequest: {
+            ManufacturerFilter: [{ Id: String(target.manufacturerId) }],
+            MarketPlaceFilter: "ExcludeMarketPlace",
+          },
+        }),
+      });
+
+      if (res.status === 429) throw Errors.rateLimited();
+      if (!res.ok) throw Errors.serviceUnavailable(`DigiKey manufacturer catalogue API request failed with status ${res.status}`);
+
+      const body = (await res.json()) as DigiKeyKeywordSearchResponse;
+      const items = (body.Products ?? [])
+        .map((product) => mapDigiKeyProduct(toDigiKeyProduct(product)))
         .filter((item) => item.mpn.length > 0);
 
       return {
