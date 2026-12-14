@@ -7,23 +7,19 @@ export interface RoboticsProduct {
   category: string;
   description: string;
   highlights: string[];
-  sourceUrl: string;
 }
 
-export const roboticsSources: Record<RoboticsSource, { shortName: string; url: string; description: string }> = {
+export const roboticsSources: Record<RoboticsSource, { shortName: string; description: string }> = {
   Gausium: {
     shortName: "Gausium",
-    url: "https://gausium.com/",
     description: "Autonomous floor-cleaning robots for commercial and industrial spaces.",
   },
   KEENON: {
     shortName: "KEENON",
-    url: "https://www.keenon.com/en/landing/142",
     description: "Service, cleaning, delivery, healthcare and humanoid robot platforms.",
   },
   "PUDU Robotics": {
     shortName: "PUDU Robotics",
-    url: "https://www.pudurobotics.com/en/products",
     description: "Commercial cleaning, delivery, industrial, embodied-AI and lawn robots.",
   },
 };
@@ -43,7 +39,6 @@ const gausiumProducts: RoboticsProduct[] = [
   category,
   description,
   highlights: ["Autonomous navigation", "Remote monitoring and task scheduling"],
-  sourceUrl: roboticsSources.Gausium.url,
 }));
 
 const keenonProducts: RoboticsProduct[] = [
@@ -72,7 +67,6 @@ const keenonProducts: RoboticsProduct[] = [
   category,
   description,
   highlights: ["Autonomous navigation", "Designed for commercial deployment"],
-  sourceUrl: roboticsSources.KEENON.url,
 }));
 
 const puduProducts: RoboticsProduct[] = [
@@ -109,7 +103,6 @@ const puduProducts: RoboticsProduct[] = [
   category,
   description,
   highlights: ["Commercial-ready platform", "Flexible deployment and service options"],
-  sourceUrl: roboticsSources["PUDU Robotics"].url,
 }));
 
 export const roboticsProducts: RoboticsProduct[] = [...gausiumProducts, ...keenonProducts, ...puduProducts];
