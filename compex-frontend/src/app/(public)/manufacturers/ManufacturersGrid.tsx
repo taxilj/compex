@@ -182,7 +182,7 @@ export default function ManufacturersGrid() {
                       className="flex items-baseline justify-between gap-2 py-1 font-body-sm text-[#111c2d] hover:text-[#1769E0] hover:underline"
                     >
                       <span className="truncate">{mfr.name}</span>
-                      <span className="font-mono-label text-[#75777e] text-xs shrink-0">{mfr._count.products}</span>
+                      <span className="font-mono-label text-[#75777e] text-xs shrink-0">({mfr._count.products})</span>
                     </Link>
                   </li>
                 ))}
