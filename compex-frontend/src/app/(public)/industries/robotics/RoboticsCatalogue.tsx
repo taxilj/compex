@@ -14,26 +14,15 @@ function sourceMark(source: RoboticsSource) {
 
 function ProductVisual({ product, compact = false }: { product: RoboticsProduct; compact?: boolean }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl bg-[#081b35] p-6 text-white shadow-inner ${compact ? "min-h-[250px]" : "min-h-[340px]"}`} role="img" aria-label={`${product.name} product visual from ${product.source}`}>
-      <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#1769E0]/35 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-[#35b6ff]/20 blur-3xl" />
-      {product.imageUrl && <div className="absolute inset-0 bg-cover bg-center opacity-90" style={{ backgroundImage: `url(${product.imageUrl})` }} aria-hidden="true" />}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#081b35] via-[#081b35]/35 to-[#081b35]/10" />
-      <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "linear-gradient(rgba(125,182,255,.28) 1px, transparent 1px), linear-gradient(90deg, rgba(125,182,255,.28) 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
-      <div className="relative flex items-start justify-between gap-4">
-        <span className="rounded-md border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs tracking-[0.16em] text-[#b8d6ff]">{sourceMark(product.source)} / ROBOTICS</span>
-        <Bot className="text-[#7db6ff]" size={28} aria-hidden="true" />
+    <div className={`overflow-hidden rounded-2xl border border-[#e4e7ec] bg-white shadow-sm ${compact ? "min-h-[250px]" : "min-h-[340px]"}`} role="img" aria-label={`${product.name} product image from ${product.source}`}>
+      <div className={`relative bg-[#f5f7fa] ${compact ? "h-[190px]" : "h-[270px]"}`}>
+        {product.imageUrl ? <div className="absolute inset-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${product.imageUrl})` }} aria-hidden="true" /> : <Bot className="absolute inset-0 m-auto text-[#1769E0]" size={72} aria-hidden="true" />}
+        <span className="absolute left-4 top-4 rounded-md border border-[#d7e2f0] bg-white/90 px-3 py-1 font-mono text-xs font-bold tracking-[0.16em] text-[#1769E0] shadow-sm">{sourceMark(product.source)}</span>
       </div>
-      <div className={`relative flex flex-col items-center justify-center text-center ${compact ? "min-h-[165px]" : "min-h-[250px]"}`}>
-        <div className={`relative flex items-center justify-center rounded-[2.5rem] border border-[#7db6ff]/40 bg-gradient-to-br from-[#2b7cf0] to-[#0d2a50] shadow-[0_18px_50px_rgba(23,105,224,.35)] ${compact ? "h-24 w-24" : "h-36 w-36"}`}>
-          <div className={`absolute rounded-[1.75rem] border border-white/15 ${compact ? "inset-3" : "inset-4"}`} />
-          <Bot size={compact ? 52 : 76} strokeWidth={1.4} className="text-white" aria-hidden="true" />
-          <span className="absolute -bottom-3 rounded-full bg-[#12B76A] px-3 py-1 font-mono text-[10px] font-bold tracking-[0.14em] text-white">AUTONOMOUS</span>
-        </div>
-        <p className={`${compact ? "mt-4" : "mt-7"} font-mono text-[11px] tracking-[0.24em] text-[#7db6ff]`}>PRODUCT PLATFORM</p>
-        <p className="mt-2 max-w-sm font-headline-md text-white">{product.name}</p>
+      <div className="border-t border-[#edf0f4] px-4 py-3">
+        <p className="font-headline-sm text-[#0B1F3A]">{product.name}</p>
+        <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#667085]">{product.category}</p>
       </div>
-      <div className="relative flex items-center justify-between border-t border-white/15 pt-4 font-mono text-[11px] text-[#b8c8dd]"><span>{product.category}</span><span>COMPEX SOURCE</span></div>
     </div>
   );
 }
