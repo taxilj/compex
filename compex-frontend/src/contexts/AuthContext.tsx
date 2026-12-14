@@ -28,9 +28,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const me = await getMe();
         setUser(me);
-        if (me.companyId) {
-          const company = await getMyCompany();
-          setCompanyName(company.name);
+        if (me.role === "CUSTOMER" && me.companyId) {
+          try {
+            const company = await getMyCompany();
+            setCompanyName(company.name);
+          } catch {
+            // A company lookup must not invalidate an otherwise valid session.
+            setCompanyName(null);
+          }
         }
       } catch {
         setUser(null);
