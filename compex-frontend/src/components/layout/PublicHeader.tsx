@@ -12,7 +12,6 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { COMPANY_PHONE, COMPANY_PHONE_TEL_HREF, COMPANY_EMAIL, COMPANY_EMAIL_MAILTO_HREF } from "@/lib/constants/contact";
 
 const navLinks = [
-  { href: "/suppliers", label: "Suppliers" },
   { href: "/sourcing", label: "How Sourcing Works" },
   { href: "/industries", label: "Industries" },
 ];
