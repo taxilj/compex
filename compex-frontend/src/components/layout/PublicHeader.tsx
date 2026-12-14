@@ -14,6 +14,7 @@ import { COMPANY_PHONE, COMPANY_PHONE_TEL_HREF, COMPANY_EMAIL, COMPANY_EMAIL_MAI
 const navLinks = [
   { href: "/sourcing", label: "How Sourcing Works" },
   { href: "/industries", label: "Industries" },
+  { href: "/industries/robotics", label: "Robotics" },
 ];
 
 const resourceLinks = [

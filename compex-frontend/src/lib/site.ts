@@ -15,7 +15,7 @@ export const PUBLIC_PATHS = [
   "/", "/products", "/categories", "/manufacturers", "/request-quote", "/contact", "/tools", "/tools/bom",
   "/tools/rfq", "/tools/calculators", "/resources", "/industries", "/sourcing", "/services",
   "/terms-and-conditions", "/privacy-policy", "/cookie-notice",
-  "/about", "/case-studies",
+  "/about", "/case-studies", "/industries/robotics",
 ];
 
 // Routes crawlers must stay out of (robots.txt). The same routes are also noindex, through page
