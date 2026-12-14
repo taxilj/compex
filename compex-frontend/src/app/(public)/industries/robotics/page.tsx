@@ -40,7 +40,7 @@ export default function RoboticsIndustryPage() {
                   <p className="mt-2 font-mono text-5xl font-bold text-white">{roboticsProducts.length}</p>
                   <p className="mt-1 font-body-sm text-[#b8c8dd]">robot models and platforms indexed</p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-[#0d2a50] p-4"><Factory size={18} className="text-[#7db6ff]" /><p className="mt-3 font-mono text-2xl font-bold">3</p><p className="font-body-sm text-[#b8c8dd]">official source families</p></div>
+                <div className="rounded-xl border border-white/10 bg-[#0d2a50] p-4"><Factory size={18} className="text-[#7db6ff]" /><p className="mt-3 font-mono text-2xl font-bold">3</p><p className="font-body-sm text-[#b8c8dd]">manufacturer families</p></div>
                 <div className="rounded-xl border border-white/10 bg-[#0d2a50] p-4"><Sparkles size={18} className="text-[#7db6ff]" /><p className="mt-3 font-mono text-2xl font-bold">5+</p><p className="font-body-sm text-[#b8c8dd]">deployment categories</p></div>
               </div>
             </div>
