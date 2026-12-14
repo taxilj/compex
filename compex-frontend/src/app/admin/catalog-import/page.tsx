@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import { UploadCloud, Loader2, Search, Building2 } from "lucide-react";
-import { uploadCatalogCsv, listCatalogImportRuns, importFromMouser, importFromElement14, importFromDigiKey, importDigiKeyManufacturers, importDigiKeyStarterCatalog, type CatalogImportRun, type AdminProduct, type ManufacturerImportResult } from "@/lib/api/admin";
+import { uploadCatalogCsv, listCatalogImportRuns, importFromMouser, importFromElement14, importFromDigiKey, importDigiKeyManufacturers, importDigiKeyStarterCatalog, importDigiKeyManufacturerProducts, type CatalogImportRun, type AdminProduct, type ManufacturerImportResult } from "@/lib/api/admin";
 
 const statusColor: Record<string, string> = {
   COMPLETED: "bg-[#12B76A]/10 text-[#12B76A]",
@@ -29,6 +29,9 @@ export default function AdminCatalogImportPage() {
   const [starterLoading, setStarterLoading] = useState(false);
   const [starterError, setStarterError] = useState<string | null>(null);
   const [starterResult, setStarterResult] = useState<{ itemsCreated: number; itemsUpdated: number; itemsFailed: number } | null>(null);
+  const [espressifLoading, setEspressifLoading] = useState(false);
+  const [espressifError, setEspressifError] = useState<string | null>(null);
+  const [espressifResult, setEspressifResult] = useState<{ itemsProcessed: number; itemsCreated: number; itemsUpdated: number; itemsFailed: number } | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -115,6 +118,21 @@ export default function AdminCatalogImportPage() {
     }
   };
 
+  const handleEspressifImport = async () => {
+    setEspressifLoading(true);
+    setEspressifError(null);
+    setEspressifResult(null);
+    try {
+      const result = await importDigiKeyManufacturerProducts();
+      setEspressifResult(result);
+      load();
+    } catch (err) {
+      setEspressifError(err instanceof Error ? err.message : "Espressif Systems import failed.");
+    } finally {
+      setEspressifLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -144,6 +162,17 @@ export default function AdminCatalogImportPage() {
         </button>
         {starterError && <p role="alert" className="mt-3 font-body-sm text-[#B42318]">{starterError}</p>}
         {starterResult && <p className="mt-3 font-body-sm text-[#067647]">Created {starterResult.itemsCreated}; updated {starterResult.itemsUpdated}; failed {starterResult.itemsFailed}.</p>}
+      </div>
+
+      <div className="bg-white rounded-xl border border-[#E4E7EC] shadow-sm p-6">
+        <h2 className="font-headline-sm text-[#111c2d] mb-1">Espressif Systems Catalogue</h2>
+        <p className="font-body-sm text-[#44474d] mb-4">Import up to 1,000 official DigiKey search results filtered to Espressif Systems. Existing products are updated idempotently and every run is audited.</p>
+        <button type="button" onClick={handleEspressifImport} disabled={espressifLoading} className="flex items-center gap-2 bg-[#0B1F3A] text-white px-4 py-2 rounded font-label-md text-sm disabled:opacity-50">
+          {espressifLoading ? <Loader2 size={15} className="animate-spin" /> : <UploadCloud size={15} />}
+          {espressifLoading ? "Importing Espressif products…" : "Import Espressif Systems products"}
+        </button>
+        {espressifError && <p role="alert" className="mt-3 font-body-sm text-[#B42318]">{espressifError}</p>}
+        {espressifResult && <p className="mt-3 font-body-sm text-[#067647]">Processed {espressifResult.itemsProcessed}; created {espressifResult.itemsCreated}; updated {espressifResult.itemsUpdated}; failed {espressifResult.itemsFailed}.</p>}
       </div>
 
       <div className="bg-white rounded-xl border border-[#E4E7EC] shadow-sm p-6">
