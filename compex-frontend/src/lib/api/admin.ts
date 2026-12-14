@@ -509,6 +509,24 @@ export function importDigiKeyStarterCatalog(pagesPerCategory = 1) {
   });
 }
 
+export interface DigiKeyManufacturerCatalogImportResult {
+  manufacturerName: string;
+  pages: number;
+  pageSize: number;
+  itemsProcessed: number;
+  itemsCreated: number;
+  itemsUpdated: number;
+  itemsFailed: number;
+  runId: string;
+}
+
+export function importDigiKeyManufacturerProducts(manufacturerName = "Espressif Systems", pages = 20) {
+  return apiFetch<DigiKeyManufacturerCatalogImportResult>("/admin/catalog-import/digikey/manufacturer-products", {
+    method: "POST",
+    body: JSON.stringify({ manufacturerName, pages }),
+  });
+}
+
 export function listCatalogImportRuns(params?: { page?: number; limit?: number }) {
   const q = new URLSearchParams();
   if (params?.page) q.set("page", String(params.page));
