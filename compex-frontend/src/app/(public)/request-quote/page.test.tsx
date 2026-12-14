@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import RequestQuotePage from "./page";
 import { ApiError } from "@/lib/api/client";
@@ -30,7 +30,23 @@ beforeEach(() => {
   vi.mocked(getLeadBomStatus).mockReset();
 });
 
+afterEach(() => {
+  window.history.pushState({}, "", "/request-quote");
+});
+
 describe("BOM upload tab", () => {
+  it("prefills a robotics product and preserves its sourcing details", async () => {
+    window.history.pushState({}, "", "/request-quote?roboticsModel=Omnie&manufacturer=Gausium&category=Floor%20cleaning&description=AI-powered%20robot%20floor%20cleaner&capacity=Large%20commercial%20spaces&bestFor=Hotels%20and%20airports&specifications=Autonomous%20navigation%20%E2%80%A2%20Remote%20monitoring");
+
+    render(<RequestQuotePage />);
+
+    expect(await screen.findByText("Robotics product selected")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Omnie")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Gausium")).toBeInTheDocument();
+    expect((screen.getByDisplayValue(/Category: Floor cleaning/) as HTMLInputElement).value).toContain("Operating capacity: Large commercial spaces");
+    expect(screen.getByText("Best fit:")).toBeInTheDocument();
+  });
+
   it("never silently drops a partially entered component line", async () => {
     render(<RequestQuotePage />);
     fillCompanyDetails();

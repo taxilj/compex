@@ -42,12 +42,13 @@ describe("website enquiry email template", () => {
       companyName: "Demo Company",
       contactEmail: "buyer@example.com",
       message: "Please quote.",
-      items: [{ mpn: "0008500113", manufacturer: "Molex", quantity: 10 }],
+      items: [{ mpn: "0008500113", manufacturer: "Molex", description: "Operating capacity: 20,000 m² per day", quantity: 10 }],
       adminUrl: "https://compex-frontend.vercel.app/admin/leads",
     });
 
     expect(html).toContain(">Origin</td>");
     expect(html).toContain("Compex website (compexsolution.com)");
+    expect(html).toContain("Operating capacity: 20,000 m² per day");
   });
 
   it("renders a branded customer acknowledgement and plain-text fallback", () => {

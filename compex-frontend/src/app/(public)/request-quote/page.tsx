@@ -13,6 +13,17 @@ interface BOMItem {
   quantity: string;
 }
 
+interface RoboticsSelection {
+  name: string;
+  manufacturer: string;
+  category: string;
+  description: string;
+  capacity: string;
+  bestFor: string;
+  specifications: string;
+  imageUrl: string;
+}
+
 const defaultItems: BOMItem[] = [{ mpn: "", manufacturer: "", description: "", quantity: "" }];
 
 const ALLOWED_EXTS = [".xlsx", ".csv"];
@@ -36,6 +47,7 @@ type BomUploadState = "idle" | "uploading" | "processing" | "completed" | "faile
 export default function RequestQuotePage() {
   const [items, setItems] = useState<BOMItem[]>(defaultItems);
   const [activeTab, setActiveTab] = useState<"manual" | "bom">("manual");
+  const [selectedRoboticsProduct, setSelectedRoboticsProduct] = useState<RoboticsSelection | null>(null);
   const [submittedReference, setSubmittedReference] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -69,8 +81,32 @@ export default function RequestQuotePage() {
     if (params.get("mode") === "bom") {
       queueMicrotask(() => setActiveTab("bom"));
     }
+    const roboticsModel = params.get("roboticsModel");
     const mpn = params.get("mpn");
-    if (mpn) {
+    if (roboticsModel) {
+      const selection: RoboticsSelection = {
+        name: roboticsModel,
+        manufacturer: params.get("manufacturer") ?? "",
+        category: params.get("category") ?? "",
+        description: params.get("description") ?? "",
+        capacity: params.get("capacity") ?? "",
+        bestFor: params.get("bestFor") ?? "",
+        specifications: params.get("specifications") ?? "",
+        imageUrl: params.get("imageUrl") ?? "",
+      };
+      const detailParts = [
+        selection.category && `Category: ${selection.category}`,
+        selection.description,
+        selection.capacity && `Operating capacity: ${selection.capacity}`,
+        selection.bestFor && `Best fit: ${selection.bestFor}`,
+        selection.specifications && `Specifications: ${selection.specifications}`,
+      ].filter(Boolean);
+      queueMicrotask(() => {
+        setActiveTab("manual");
+        setSelectedRoboticsProduct(selection);
+        setItems([{ mpn: selection.name, manufacturer: selection.manufacturer, description: detailParts.join(" | "), quantity: "1" }]);
+      });
+    } else if (mpn) {
       const manufacturer = params.get("manufacturer") ?? "";
       queueMicrotask(() => setItems([{ mpn, manufacturer, description: "", quantity: "1" }]));
     }
@@ -180,7 +216,7 @@ export default function RequestQuotePage() {
         contactEmail: form.email,
         contactPhone: form.phone || undefined,
         companyName: form.companyName,
-        subject: activeTab === "bom" ? "BOM procurement enquiry" : "Component quote enquiry",
+        subject: activeTab === "bom" ? "BOM procurement enquiry" : selectedRoboticsProduct ? `Robotics quote enquiry — ${selectedRoboticsProduct.name}` : "Component quote enquiry",
         message: [form.notes.trim(), form.gstin.trim() && `GSTIN: ${form.gstin.trim()}`].filter(Boolean).join("\n") || "Website quote enquiry",
         deliveryLocation: form.city,
         requiredDate: form.requiredDate || undefined,
@@ -298,6 +334,26 @@ export default function RequestQuotePage() {
         This public form records a sales enquiry, not a customer-portal RFQ. Sales will review the request and contact you with the next steps.
       </div>
 
+      {selectedRoboticsProduct && (
+        <div className="mb-6 overflow-hidden rounded-xl border border-[#B9D4FF] bg-white shadow-sm">
+          <div className="flex flex-col gap-5 p-5 md:flex-row md:items-start">
+            {selectedRoboticsProduct.imageUrl && (
+              <div className="h-32 w-full shrink-0 rounded-lg border border-[#E4E7EC] bg-[#F7F9FC] bg-contain bg-center bg-no-repeat md:w-44" style={{ backgroundImage: `url(${selectedRoboticsProduct.imageUrl})` }} role="img" aria-label={`${selectedRoboticsProduct.name} product image`} />
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="font-label-sm uppercase tracking-[0.16em] text-[#1769E0]">Robotics product selected</p>
+              <h2 className="mt-1 font-headline-md text-[#0B1F3A]">{selectedRoboticsProduct.name}</h2>
+              <p className="mt-1 font-body-sm text-[#667085]">{selectedRoboticsProduct.manufacturer}{selectedRoboticsProduct.category ? ` · ${selectedRoboticsProduct.category}` : ""}</p>
+              <div className="mt-4 grid gap-3 text-sm md:grid-cols-2">
+                {selectedRoboticsProduct.capacity && <p className="rounded-lg bg-[#F7F9FC] p-3 text-[#344054]"><strong className="text-[#0B1F3A]">Capacity:</strong> {selectedRoboticsProduct.capacity}</p>}
+                {selectedRoboticsProduct.bestFor && <p className="rounded-lg bg-[#F7F9FC] p-3 text-[#344054]"><strong className="text-[#0B1F3A]">Best fit:</strong> {selectedRoboticsProduct.bestFor}</p>}
+              </div>
+              {selectedRoboticsProduct.specifications && <p className="mt-3 font-body-sm leading-6 text-[#475467]"><strong className="text-[#0B1F3A]">Specifications:</strong> {selectedRoboticsProduct.specifications}</p>}
+            </div>
+          </div>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit}>
         <input
           aria-hidden="true"
@@ -337,7 +393,7 @@ export default function RequestQuotePage() {
                       <thead>
                         <tr className="bg-[#f0f3ff]">
                           <th className="py-2 px-3 text-left font-label-sm text-[#44474d] uppercase tracking-wider">#</th>
-                          <th className="py-2 px-3 text-left font-label-sm text-[#44474d] uppercase tracking-wider">MPN *</th>
+                          <th className="py-2 px-3 text-left font-label-sm text-[#44474d] uppercase tracking-wider">MPN / Product name *</th>
                           <th className="py-2 px-3 text-left font-label-sm text-[#44474d] uppercase tracking-wider">Manufacturer</th>
                           <th className="py-2 px-3 text-left font-label-sm text-[#44474d] uppercase tracking-wider">Description</th>
                           <th className="py-2 px-3 text-left font-label-sm text-[#44474d] uppercase tracking-wider">Qty *</th>
@@ -354,7 +410,7 @@ export default function RequestQuotePage() {
                                 value={item.mpn}
                                 onChange={(e) => updateItem(i, "mpn", e.target.value)}
                                 className="w-full border border-[#E4E7EC] rounded px-2 py-1.5 font-mono-label text-sm focus:outline-none focus:ring-1 focus:ring-[#1769E0]"
-                                placeholder="e.g. STM32F103C8T6"
+                                placeholder={selectedRoboticsProduct ? "Selected robotics product" : "e.g. STM32F103C8T6"}
                                 required={items.length === 1 || Object.values(item).some(value => value.trim())}
                               />
                             </td>

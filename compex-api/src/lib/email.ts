@@ -326,7 +326,7 @@ export function websiteEnquiryEmail(input: {
   adminUrl: string;
 }): string {
   const items = input.items.length
-    ? input.items.map((item) => `<tr><td style="padding:12px;border-bottom:1px solid #EAECF0;font-weight:700;color:#0B1F3A">${escapeHtml(item.mpn)}</td><td style="padding:12px;border-bottom:1px solid #EAECF0">${escapeHtml(item.manufacturer ?? "—")}</td><td style="padding:12px;border-bottom:1px solid #EAECF0;text-align:right">${item.quantity}</td></tr>`).join("")
+    ? input.items.map((item) => `<tr><td style="padding:12px;border-bottom:1px solid #EAECF0;font-weight:700;color:#0B1F3A">${escapeHtml(item.mpn)}${item.description ? `<div style="margin-top:5px;font-size:12px;line-height:1.45;font-weight:400;color:#667085">${escapeHtml(item.description)}</div>` : ""}</td><td style="padding:12px;border-bottom:1px solid #EAECF0">${escapeHtml(item.manufacturer ?? "—")}</td><td style="padding:12px;border-bottom:1px solid #EAECF0;text-align:right">${item.quantity}</td></tr>`).join("")
     : `<tr><td colspan="3" style="padding:12px;color:#667085">No line items supplied.</td></tr>`;
   const label = input.source === "CONTACT" ? "Website Enquiry" : input.source === "BOM" ? "BOM Enquiry" : "RFQ";
   return emailShell(
