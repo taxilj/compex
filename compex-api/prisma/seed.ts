@@ -1,4 +1,4 @@
-﻿import { PrismaClient, UserRole, UserStatus } from "@prisma/client";
+import { PrismaClient, UserRole, UserStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import settingsLov from "./settings-lov-seed-data.json" with { type: "json" };
 
@@ -25,12 +25,19 @@ async function main() {
   // An admin is optional seed data and must be supplied by the deployment
   // environment. Never make a reusable production credential part of the repo.
   if (adminEmail && adminPassword) {
+    const passwordHash = await bcrypt.hash(adminPassword, 12);
     await prisma.user.upsert({
       where: { email: adminEmail },
-      update: {},
+      update: {
+        passwordHash,
+        role: UserRole.ADMIN,
+        status: UserStatus.ACTIVE,
+        firstName: "System",
+        lastName: "Admin",
+      },
       create: {
         email: adminEmail,
-        passwordHash: await bcrypt.hash(adminPassword, 12),
+        passwordHash,
         role: UserRole.ADMIN,
         status: UserStatus.ACTIVE,
         firstName: "System",
