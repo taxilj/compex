@@ -13,7 +13,8 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://compex-fro
 // them without changing this stable route list.
 export const PUBLIC_PATHS = [
   "/", "/products", "/categories", "/manufacturers", "/request-quote", "/contact", "/tools", "/tools/bom",
-  "/tools/rfq", "/tools/calculators", "/resources", "/suppliers", "/industries", "/sourcing", "/services",
+  "/tools/rfq", "/tools/calculators", "/resources", "/industries", "/sourcing", "/services",
+  "/terms-and-conditions", "/privacy-policy", "/cookie-notice",
   "/about", "/case-studies",
 ];
 
