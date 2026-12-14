@@ -17,6 +17,8 @@ function ProductVisual({ product, compact = false }: { product: RoboticsProduct;
     <div className={`relative overflow-hidden rounded-2xl bg-[#081b35] p-6 text-white shadow-inner ${compact ? "min-h-[250px]" : "min-h-[340px]"}`} role="img" aria-label={`${product.name} product visual from ${product.source}`}>
       <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#1769E0]/35 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-[#35b6ff]/20 blur-3xl" />
+      {product.imageUrl && <div className="absolute inset-0 bg-cover bg-center opacity-90" style={{ backgroundImage: `url(${product.imageUrl})` }} aria-hidden="true" />}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#081b35] via-[#081b35]/35 to-[#081b35]/10" />
       <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "linear-gradient(rgba(125,182,255,.28) 1px, transparent 1px), linear-gradient(90deg, rgba(125,182,255,.28) 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
       <div className="relative flex items-start justify-between gap-4">
         <span className="rounded-md border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs tracking-[0.16em] text-[#b8d6ff]">{sourceMark(product.source)} / ROBOTICS</span>
