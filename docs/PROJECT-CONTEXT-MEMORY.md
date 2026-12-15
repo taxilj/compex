@@ -105,6 +105,7 @@ Vercel builds/promotes the frontend and Render deploys the API from the pushed c
 - Global motion utilities in `compex-frontend/src/app/globals.css` provide smooth anchor scrolling, card sheen/hover depth, hero motion and `prefers-reduced-motion` fallbacks.
 - Product, category and Robotics cards use the shared motion layer; Robotics catalogue items also use staggered viewport reveals.
 - `AmbientMotion` adds pointer-reactive ambient orbs, an animated technical grid, page entrance motion and animated desktop navigation underlines without a new runtime dependency.
+- `CursorEffect` adds a desktop fine-pointer glow ring/dot with hover expansion and click pulse; the native cursor remains visible, and touch/reduced-motion users get no custom cursor layer.
 
 ### Robotics catalogue
 
