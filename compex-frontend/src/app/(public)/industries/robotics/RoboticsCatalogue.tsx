@@ -5,6 +5,7 @@ import { ArrowUpRight, Bot, CheckCircle2, ChevronRight, Gauge, Search, ShieldChe
 import Link from "next/link";
 import type { PublicRoboticsSource, RoboticsProduct, RoboticsSource } from "./robotics-data";
 import { roboticsSources } from "./robotics-data";
+import { Reveal } from "@/components/ui/Reveal";
 
 // PUDU data remains in the catalogue source for a future re-enable, but is
 // intentionally not exposed in the public catalogue until the owner requests it.
@@ -58,7 +59,7 @@ export default function RoboticsCatalogue({ products }: { products: RoboticsProd
       return matchesCategory && matchesQuery;
     });
   }, [category, query, sourceProducts]);
-  function chooseSource(nextSource: RoboticsSource) {
+  function chooseSource(nextSource: PublicRoboticsSource) {
     setSource(nextSource);
     setCategory("All categories");
     setQuery("");
@@ -77,7 +78,7 @@ export default function RoboticsCatalogue({ products }: { products: RoboticsProd
             const info = roboticsSources[item];
             const count = products.filter((product) => product.source === item).length;
             const isActive = source === item;
-            return <button key={item} type="button" role="tab" aria-selected={isActive} onClick={() => chooseSource(item)} className={`group relative overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 ${isActive ? "border-[#1769E0] bg-[#0B1F3A] text-white shadow-xl shadow-[#0B1F3A]/15" : "border-[#dbe4f0] bg-white text-[#0B1F3A] hover:-translate-y-1 hover:border-[#1769E0] hover:shadow-lg"}`}>
+            return <button key={item} type="button" role="tab" aria-selected={isActive} onClick={() => chooseSource(item)} className={`motion-card group relative overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 ${isActive ? "border-[#1769E0] bg-[#0B1F3A] text-white shadow-xl shadow-[#0B1F3A]/15" : "border-[#dbe4f0] bg-white text-[#0B1F3A] hover:-translate-y-1 hover:border-[#1769E0] hover:shadow-lg"}`}>
               <div className="flex items-start justify-between gap-4"><span className={`flex h-11 w-11 items-center justify-center rounded-xl font-mono text-sm font-bold ${isActive ? "bg-[#1769E0] text-white" : "bg-[#eaf1ff] text-[#1769E0]"}`}>{sourceMark(item)}</span><ChevronRight size={20} className={`transition-transform group-hover:translate-x-1 ${isActive ? "text-[#7db6ff]" : "text-[#98a2b3]"}`} aria-hidden="true" /></div>
               <p className="mt-5 font-headline-sm">{info.shortName}</p><p className={`mt-2 min-h-10 font-body-sm leading-5 ${isActive ? "text-[#b8c8dd]" : "text-[#667085]"}`}>{info.description}</p><p className={`mt-5 font-mono text-xs tracking-[0.12em] ${isActive ? "text-[#7db6ff]" : "text-[#1769E0]"}`}>{count} MODELS AVAILABLE</p>
             </button>;
@@ -93,10 +94,10 @@ export default function RoboticsCatalogue({ products }: { products: RoboticsProd
         </div>
 
         <div className="mb-4 flex items-center justify-between gap-4"><div><p className="font-headline-md text-[#0B1F3A]">{roboticsSources[source].shortName} products</p><p className="mt-1 font-body-sm text-[#667085]">Every model includes its operating capacity, technical focus and a direct quote action from Compex.</p></div><span className="font-mono text-xs text-[#667085]">{filteredProducts.length} SHOWN</span></div>
-        {filteredProducts.length > 0 ? <div className="space-y-5">{filteredProducts.map((product) => <article key={product.slug} className="grid gap-6 rounded-2xl border border-[#dbe4f0] bg-white p-4 shadow-sm transition-shadow hover:shadow-lg md:p-6 lg:grid-cols-[300px_1fr]">
+        {filteredProducts.length > 0 ? <div className="space-y-5">{filteredProducts.map((product, index) => <Reveal key={product.slug} delay={Math.min(index * 45, 280)}><article className="motion-card grid gap-6 rounded-2xl border border-[#dbe4f0] bg-white p-4 shadow-sm transition-shadow hover:shadow-lg md:p-6 lg:grid-cols-[300px_1fr]">
           <ProductVisual product={product} compact />
           <div className="flex flex-col justify-between py-1"><div><div className="flex flex-wrap items-center gap-3"><span className="font-label-sm uppercase tracking-[0.18em] text-[#1769E0]">{product.source}</span><span className="tag">{product.category}</span></div><h3 className="mt-3 font-headline-lg text-[#0B1F3A]">{product.name}</h3><p className="mt-3 max-w-3xl font-body-md leading-7 text-[#667085]">{product.description}</p><div className="mt-5 grid gap-3 lg:grid-cols-2"><div className="rounded-xl border border-[#e4eaf2] bg-[#f7f9fc] p-4"><div className="flex items-center gap-2 font-label-sm uppercase tracking-[0.14em] text-[#1769E0]"><Gauge size={16} aria-hidden="true" /> Operating capacity</div><p className="mt-2 font-body-sm leading-6 text-[#344054]">{product.capacity}</p></div><div className="rounded-xl border border-[#e4eaf2] bg-[#f7f9fc] p-4"><div className="flex items-center gap-2 font-label-sm uppercase tracking-[0.14em] text-[#1769E0]"><Target size={16} aria-hidden="true" /> Best fit</div><p className="mt-2 font-body-sm leading-6 text-[#344054]">{product.bestFor}</p></div></div><div className="mt-4 flex flex-wrap gap-2">{product.specifications.map((specification) => <span key={specification} className="inline-flex items-center gap-1.5 rounded-full border border-[#dbe4f0] bg-white px-3 py-2 font-mono text-[11px] leading-4 text-[#475467]"><CheckCircle2 size={14} className="shrink-0 text-[#12B76A]" aria-hidden="true" />{specification}</span>)}</div></div><div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#edf0f4] pt-5"><Link href={roboticsQuoteHref(product)} className="button-interactive inline-flex items-center gap-2 rounded-lg bg-[#1769E0] px-5 py-3 font-label-md text-white hover:bg-[#1257b8]">Get a quote <ArrowUpRight size={16} aria-hidden="true" /></Link><span className="flex items-center gap-1.5 font-body-sm text-[#667085]"><ShieldCheck size={16} className="text-[#12B76A]" aria-hidden="true" /> Compex sourcing support</span></div></div>
-        </article>)}</div> : <div className="rounded-xl border border-dashed border-[#b7c3d5] bg-white px-6 py-16 text-center"><Bot className="mx-auto text-[#1769E0]" size={32} aria-hidden="true" /><h3 className="mt-3 font-headline-sm text-[#0B1F3A]">No {source} models match those filters</h3><button type="button" onClick={() => { setCategory("All categories"); setQuery(""); }} className="mt-4 font-label-md text-[#1769E0] hover:underline">Clear filters</button></div>}
+        </article></Reveal>)}</div> : <div className="rounded-xl border border-dashed border-[#b7c3d5] bg-white px-6 py-16 text-center"><Bot className="mx-auto text-[#1769E0]" size={32} aria-hidden="true" /><h3 className="mt-3 font-headline-sm text-[#0B1F3A]">No {source} models match those filters</h3><button type="button" onClick={() => { setCategory("All categories"); setQuery(""); }} className="mt-4 font-label-md text-[#1769E0] hover:underline">Clear filters</button></div>}
       </div>
     </section>
   );

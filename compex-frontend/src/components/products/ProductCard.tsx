@@ -13,7 +13,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const image = product.images[0];
 
   return (
-    <div className="interactive-lift group bg-white border border-[#E4E7EC] rounded flex flex-col hover:border-[#1769E0]">
+    <div className="motion-card interactive-lift group bg-white border border-[#E4E7EC] rounded flex flex-col hover:border-[#1769E0]">
       <Link href={detailHref} className="flex flex-col flex-1 min-w-0">
         <div className="aspect-square w-full bg-[#f0f3ff] border-b border-[#E4E7EC] flex items-center justify-center overflow-hidden">
           <ImageWithFallback

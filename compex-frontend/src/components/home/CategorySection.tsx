@@ -119,7 +119,7 @@ export function CategorySection() {
               <Link
                 key={cat.id}
                 href={`/products?categoryId=${encodeURIComponent(cat.id)}`}
-                className="interactive-lift bg-white p-5 hover:bg-[#f0f3ff] group"
+                className="motion-card interactive-lift bg-white p-5 hover:bg-[#f0f3ff] group"
               >
                 <h3 className="font-label-md text-[#111c2d] group-hover:text-[#1769E0]">{cat.name}</h3>
                 <p className="font-body-sm text-[#44474d] mt-1">{cat._count.products} product{cat._count.products !== 1 ? "s" : ""}</p>

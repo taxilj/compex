@@ -108,6 +108,8 @@
   html {
     font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
     height: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 9.25rem;
   }
 }
 
@@ -185,11 +187,12 @@
 /* Premium motion system — transform/opacity only to keep scrolling smooth. */
 .reveal-on-scroll {
   --reveal-delay: 0ms;
+  will-change: transform, opacity;
 }
 
 .reveal-on-scroll.is-hidden {
   opacity: 0;
-  transform: translateY(22px);
+  transform: translate3d(0, 22px, 0) scale(0.985);
 }
 
 .reveal-on-scroll.is-revealed {
@@ -197,8 +200,8 @@
 }
 
 @keyframes reveal-up {
-  from { opacity: 0; transform: translateY(22px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .hero-grid-backdrop {
@@ -245,6 +248,92 @@
 
 .button-interactive:active { transform: translateY(0) scale(0.98); }
 
+/* Site-wide interaction layer: subtle depth, a directional sheen and a
+   stagger hook for cards without adding a heavy animation dependency. */
+.motion-card {
+  --card-delay: 0ms;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.motion-card::after {
+  position: absolute;
+  inset: -65% auto -65% -42%;
+  z-index: 0;
+  width: 34%;
+  content: "";
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.48) 48%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-180%) rotate(18deg);
+  transition: opacity 200ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.motion-card:hover::after,
+.motion-card:focus-within::after {
+  opacity: 1;
+  transform: translateX(620%) rotate(18deg);
+}
+
+.motion-card > * { position: relative; z-index: 1; }
+
+.motion-card .group-hover\:scale-105 { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+
+.site-header {
+  transition: box-shadow 280ms ease, background-color 280ms ease, border-color 280ms ease;
+}
+
+.site-header-scrolled {
+  border-color: rgba(23, 105, 224, 0.18);
+  background-color: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 12px 34px rgba(11, 31, 58, 0.10);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  height: 3px;
+  pointer-events: none;
+}
+
+.scroll-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #1769e0 0%, #35b6ff 58%, #12b76a 100%);
+  box-shadow: 0 0 14px rgba(23, 105, 224, 0.55);
+  transition: transform 120ms linear;
+}
+
+.scroll-top-button {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2.25rem);
+  bottom: 1.5rem;
+  z-index: 60;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: white;
+  background: #0b1f3a;
+  box-shadow: 0 12px 24px rgba(11, 31, 58, 0.2);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px) scale(0.88);
+  transition: opacity 220ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+}
+
+.scroll-top-button:hover { background: #1769e0; }
+.scroll-top-button.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+
 @media (prefers-reduced-motion: reduce) {
   .reveal-on-scroll.is-hidden { opacity: 1; transform: none; }
   .reveal-on-scroll.is-revealed,
@@ -253,4 +342,13 @@
   .interactive-lift:hover,
   .button-interactive:hover,
   .button-interactive:active { transform: none; }
+  html { scroll-behavior: auto; }
+  .motion-card::after,
+  .scroll-progress,
+  .scroll-top-button { transition: none; }
+  .site-header { transition: none; }
+  .site-header-scrolled { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .motion-card:hover::after,
+  .motion-card:focus-within::after { opacity: 0; transform: none; }
+  .scroll-top-button.is-visible { transform: none; }
 }

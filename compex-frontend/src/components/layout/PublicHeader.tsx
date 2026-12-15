@@ -203,6 +203,7 @@ function NavDropdown({
 export default function PublicHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
   const [categories, setCategories] = useState<CategoryWithChildren[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
@@ -227,6 +228,23 @@ export default function PublicHeader() {
       return next;
     });
   }, [manufacturersFetched, manufacturersError]);
+
+  useEffect(() => {
+    let frame: number | null = null;
+    const updateHeader = () => {
+      if (frame !== null) return;
+      frame = window.requestAnimationFrame(() => {
+        headerRef.current?.classList.toggle("site-header-scrolled", window.scrollY > 8);
+        frame = null;
+      });
+    };
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateHeader);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   // Fetches once on mount; a failed/retried attempt re-runs this same effect
   // by flipping categoriesFetched/categoriesError back to false. All state
@@ -299,7 +317,7 @@ export default function PublicHeader() {
   }, []);
 
   return (
-    <header className="fixed top-0 w-full z-50 bg-white border-b border-[#E4E7EC]">
+    <header ref={headerRef} className="site-header fixed top-0 w-full z-50 bg-white border-b border-[#E4E7EC]">
       {/* Row 1: thin contact utility bar, Mouser-style. */}
       <div className="hidden sm:block bg-[#F8FAFC] border-b border-[#E4E7EC]">
         <div className="h-9 max-w-[1440px] mx-auto px-4 md:px-8 flex items-center justify-between gap-4">

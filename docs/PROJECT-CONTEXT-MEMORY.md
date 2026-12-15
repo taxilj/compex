@@ -98,6 +98,13 @@ Vercel builds/promotes the frontend and Render deploys the API from the pushed c
 - Added animation/interaction polish while keeping the UI responsive and accessible.
 - Company logo is compex-frontend/public/compex-logo.jpeg.
 
+### Motion and interaction system
+
+- Public pages use a reusable `ScrollProgress` client component for a requestAnimationFrame-coalesced scroll progress bar and accessible back-to-top control.
+- The public header adds a low-cost scroll-state shadow/backdrop transition; `Reveal` handles viewport-based section/card entrances with reduced-motion support.
+- Global motion utilities in `compex-frontend/src/app/globals.css` provide smooth anchor scrolling, card sheen/hover depth, hero motion and `prefers-reduced-motion` fallbacks.
+- Product, category and Robotics cards use the shared motion layer; Robotics catalogue items also use staggered viewport reveals.
+
 ### Robotics catalogue
 
 - Robotics industry page is live at /industries/robotics.
