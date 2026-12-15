@@ -8,7 +8,7 @@ import { roboticsProducts } from "./robotics-data";
 
 export const metadata: Metadata = pageMetadata({
   title: "Robotics Products & Industrial Automation Sourcing | Compex Solution",
-  description: "Source commercial cleaning, delivery, industrial and service robots from Gausium, KEENON and PUDU Robotics through Compex Solution.",
+  description: "Source commercial cleaning, delivery, industrial and service robots from Gausium and KEENON through Compex Solution.",
   path: "/industries/robotics",
 });
 
@@ -23,7 +23,7 @@ export default function RoboticsIndustryPage() {
             <p className="font-label-md uppercase tracking-[0.22em] text-[#7db6ff]">Robotics industry sourcing</p>
             <h1 className="mt-5 max-w-3xl font-display-lg text-white">Bring smarter robots into your next deployment.</h1>
             <p className="mt-6 max-w-2xl font-body-lg leading-8 text-[#b8c8dd]">
-              Explore commercial cleaning, hospitality, industrial delivery, healthcare and embodied-AI platforms from three leading robotics manufacturers.
+              Explore commercial cleaning, hospitality, industrial delivery, healthcare and embodied-AI platforms from leading robotics manufacturers.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="#robotics-catalogue" className="inline-flex items-center gap-2 rounded-lg bg-[#1769E0] px-5 py-3 font-label-md text-white transition-colors hover:bg-[#2d7bf0]">Explore catalogue <ArrowDown size={16} /></Link>
@@ -40,7 +40,7 @@ export default function RoboticsIndustryPage() {
                   <p className="mt-2 font-mono text-5xl font-bold text-white">{roboticsProducts.length}</p>
                   <p className="mt-1 font-body-sm text-[#b8c8dd]">robot models and platforms indexed</p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-[#0d2a50] p-4"><Factory size={18} className="text-[#7db6ff]" /><p className="mt-3 font-mono text-2xl font-bold">3</p><p className="font-body-sm text-[#b8c8dd]">manufacturer families</p></div>
+                <div className="rounded-xl border border-white/10 bg-[#0d2a50] p-4"><Factory size={18} className="text-[#7db6ff]" /><p className="mt-3 font-mono text-2xl font-bold">2</p><p className="font-body-sm text-[#b8c8dd]">manufacturer families</p></div>
                 <div className="rounded-xl border border-white/10 bg-[#0d2a50] p-4"><Sparkles size={18} className="text-[#7db6ff]" /><p className="mt-3 font-mono text-2xl font-bold">5+</p><p className="font-body-sm text-[#b8c8dd]">deployment categories</p></div>
               </div>
             </div>

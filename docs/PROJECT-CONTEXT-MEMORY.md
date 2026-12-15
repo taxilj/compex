@@ -101,11 +101,11 @@ Vercel builds/promotes the frontend and Render deploys the API from the pushed c
 ### Robotics catalogue
 
 - Robotics industry page is live at /industries/robotics.
-- Public catalogue contains 51 models:
+- Public catalogue currently contains 25 approved models:
   - Gausium: 7
   - KEENON: 18
-  - PUDU Robotics: 26
-- Each model has its own image, product description, operating capacity, best-fit use case, technical specifications and manufacturer/category data.
+- PUDU Robotics' 26 prepared models remain in the source data but are intentionally hidden from the public catalogue until the owner requests re-enablement.
+- Each public model has its own image, product description, operating capacity, best-fit use case, technical specifications and manufacturer/category data.
 - Manufacturer tabs, search, category filters and product visuals are implemented.
 - Every robotics Get a quote action now passes product name, manufacturer, category, description, capacity, best fit, specifications and image to the quote page.
 - The quote page shows a selected robotics product card and auto-fills the line item with product name, manufacturer, quantity 1, and full sourcing details.

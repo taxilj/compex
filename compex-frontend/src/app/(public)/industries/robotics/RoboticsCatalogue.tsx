@@ -6,7 +6,9 @@ import Link from "next/link";
 import type { RoboticsProduct, RoboticsSource } from "./robotics-data";
 import { roboticsSources } from "./robotics-data";
 
-const sourceFilters: RoboticsSource[] = ["Gausium", "KEENON", "PUDU Robotics"];
+// PUDU data remains in the catalogue source for a future re-enable, but is
+// intentionally not exposed in the public catalogue until the owner requests it.
+const sourceFilters: RoboticsSource[] = ["Gausium", "KEENON"];
 
 function sourceMark(source: RoboticsSource) {
   return source === "Gausium" ? "GA" : source === "KEENON" ? "KE" : "PU";

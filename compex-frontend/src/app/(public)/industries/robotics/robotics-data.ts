@@ -233,6 +233,8 @@ const puduProducts = [
   imageUrl: roboticsImageUrls[name],
 }));
 
-export const roboticsProducts: RoboticsProduct[] = [...gausiumProducts, ...keenonProducts, ...puduProducts];
+// Keep the PUDU catalogue prepared for a future launch, but only expose the
+// currently approved manufacturers on the public Robotics page.
+export const roboticsProducts: RoboticsProduct[] = [...gausiumProducts, ...keenonProducts];
 
 export const roboticsCategories = Array.from(new Set(roboticsProducts.map((product) => product.category))).sort();
