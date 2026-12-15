@@ -449,7 +449,7 @@ export default function PublicHeader() {
           {/* Secondary nav */}
           <nav className="flex items-center gap-5 shrink-0">
             {navLinks.map((link) => (
-              <Link key={link.href} href={link.href} className="font-label-md text-white/90 hover:text-white whitespace-nowrap">
+              <Link key={link.href} href={link.href} className="nav-link-motion font-label-md text-white/90 hover:text-white whitespace-nowrap">
                 {link.label}
               </Link>
             ))}

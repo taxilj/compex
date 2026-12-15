@@ -31,8 +31,8 @@ function roboticsQuoteHref(product: RoboticsProduct): string {
 
 function ProductVisual({ product, compact = false }: { product: RoboticsProduct; compact?: boolean }) {
   return (
-    <div className={`overflow-hidden rounded-2xl border border-[#e4e7ec] bg-white shadow-sm ${compact ? "min-h-[250px]" : "min-h-[340px]"}`} role="img" aria-label={`${product.name} product image from ${product.source}`}>
-      <div className={`relative bg-[#f5f7fa] ${compact ? "h-[190px]" : "h-[270px]"}`}>
+    <div className={`motion-visual overflow-hidden rounded-2xl border border-[#e4e7ec] bg-white shadow-sm ${compact ? "min-h-[250px]" : "min-h-[340px]"}`} role="img" aria-label={`${product.name} product image from ${product.source}`}>
+      <div className={`motion-image relative bg-[#f5f7fa] ${compact ? "h-[190px]" : "h-[270px]"}`}>
         {product.imageUrl ? <div className="absolute inset-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${product.imageUrl})` }} aria-hidden="true" /> : <Bot className="absolute inset-0 m-auto text-[#1769E0]" size={72} aria-hidden="true" />}
         <span className="absolute left-4 top-4 rounded-md border border-[#d7e2f0] bg-white/90 px-3 py-1 font-mono text-xs font-bold tracking-[0.16em] text-[#1769E0] shadow-sm">{sourceMark(product.source)}</span>
       </div>
