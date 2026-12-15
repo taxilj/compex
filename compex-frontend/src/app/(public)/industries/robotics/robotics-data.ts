@@ -1,4 +1,5 @@
 export type RoboticsSource = "Gausium" | "KEENON" | "PUDU Robotics";
+export type PublicRoboticsSource = Exclude<RoboticsSource, "PUDU Robotics">;
 
 export interface RoboticsProduct {
   slug: string;
@@ -15,7 +16,7 @@ export interface RoboticsProduct {
 
 type RoboticsProductDetails = Pick<RoboticsProduct, "capacity" | "bestFor" | "specifications">;
 
-export const roboticsSources: Record<RoboticsSource, { shortName: string; description: string }> = {
+export const roboticsSources: Record<PublicRoboticsSource, { shortName: string; description: string }> = {
   Gausium: {
     shortName: "Gausium",
     description: "Autonomous floor-cleaning robots for commercial and industrial spaces.",
@@ -23,10 +24,6 @@ export const roboticsSources: Record<RoboticsSource, { shortName: string; descri
   KEENON: {
     shortName: "KEENON",
     description: "Service, cleaning, delivery, healthcare and humanoid robot platforms.",
-  },
-  "PUDU Robotics": {
-    shortName: "PUDU Robotics",
-    description: "Commercial cleaning, delivery, industrial, embodied-AI and lawn robots.",
   },
 };
 

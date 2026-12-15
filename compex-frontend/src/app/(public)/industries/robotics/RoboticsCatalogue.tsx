@@ -3,12 +3,12 @@
 import { useMemo, useState } from "react";
 import { ArrowUpRight, Bot, CheckCircle2, ChevronRight, Gauge, Search, ShieldCheck, Sparkles, Target } from "lucide-react";
 import Link from "next/link";
-import type { RoboticsProduct, RoboticsSource } from "./robotics-data";
+import type { PublicRoboticsSource, RoboticsProduct, RoboticsSource } from "./robotics-data";
 import { roboticsSources } from "./robotics-data";
 
 // PUDU data remains in the catalogue source for a future re-enable, but is
 // intentionally not exposed in the public catalogue until the owner requests it.
-const sourceFilters: RoboticsSource[] = ["Gausium", "KEENON"];
+const sourceFilters: PublicRoboticsSource[] = ["Gausium", "KEENON"];
 
 function sourceMark(source: RoboticsSource) {
   return source === "Gausium" ? "GA" : source === "KEENON" ? "KE" : "PU";
@@ -44,7 +44,7 @@ function ProductVisual({ product, compact = false }: { product: RoboticsProduct;
 }
 
 export default function RoboticsCatalogue({ products }: { products: RoboticsProduct[] }) {
-  const [source, setSource] = useState<RoboticsSource>(sourceFilters[0]);
+  const [source, setSource] = useState<PublicRoboticsSource>(sourceFilters[0]);
   const [category, setCategory] = useState("All categories");
   const [query, setQuery] = useState("");
 
