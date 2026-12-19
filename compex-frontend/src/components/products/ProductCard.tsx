@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Package } from "lucide-react";
 import type { BackendProduct } from "@/lib/api/products";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
+import { ProductActions } from "@/components/products/ProductActions";
 
 interface ProductCardProps {
   product: BackendProduct;
@@ -51,6 +52,9 @@ export function ProductCard({ product }: ProductCardProps) {
         >
           Request Quote
         </Link>
+      </div>
+      <div className="px-4 pb-4">
+        <ProductActions product={product} compact />
       </div>
     </div>
   );

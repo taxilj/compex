@@ -5,6 +5,7 @@ import { Upload, Plus, Trash2, CheckCircle, FileSpreadsheet, X, AlertCircle, Loa
 import Link from "next/link";
 import { submitPublicLead, getBomCapability, uploadLeadBom, getLeadBomStatus } from "@/lib/api/leads";
 import { ApiError } from "@/lib/api/client";
+import { clearRfqCart, notifyRfqCartChanged, readRfqCart } from "@/lib/rfq-cart";
 
 interface BOMItem {
   mpn: string;
@@ -109,6 +110,14 @@ export default function RequestQuotePage() {
     } else if (mpn) {
       const manufacturer = params.get("manufacturer") ?? "";
       queueMicrotask(() => setItems([{ mpn, manufacturer, description: "", quantity: "1" }]));
+    } else if (params.get("fromCart") === "1") {
+      const cart = readRfqCart();
+      if (cart.length) queueMicrotask(() => setItems(cart.map((item) => ({
+        mpn: item.mpn,
+        manufacturer: item.manufacturer,
+        description: item.description,
+        quantity: String(item.quantity),
+      }))));
     }
   }, []);
 
@@ -224,6 +233,10 @@ export default function RequestQuotePage() {
         website,
       }, submissionKey.current);
       setSubmittedReference(result.referenceNumber);
+      if (activeTab === "manual") {
+        clearRfqCart();
+        notifyRfqCartChanged();
+      }
       if (activeTab === "bom" && bomFile) {
         setBomLeadId(result.id);
         void uploadAndTrackBom(result.id, bomFile);
@@ -463,6 +476,9 @@ export default function RequestQuotePage() {
                   >
                     <Plus size={16} /> Add Another Component
                   </button>
+                  <Link href="/products/compare" className="ml-5 font-label-md text-sm text-[#44474d] hover:text-[#1769E0] hover:underline">
+                    Compare saved products
+                  </Link>
                 </div>
               )}
 

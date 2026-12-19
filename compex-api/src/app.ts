@@ -28,6 +28,7 @@ import { adminProductsRoutes } from "./modules/admin/admin.products.routes.js";
 import { adminCategoriesRoutes } from "./modules/admin/admin.categories.routes.js";
 import { bumpCatalogVersion } from "./modules/catalog/catalog-cache.js";
 import { adminCatalogImportRoutes } from "./modules/catalog-import/admin.catalog-import.routes.js";
+import { adminReportsRoutes } from "./modules/admin/admin.reports.routes.js";
 
 export async function buildApp() {
   const app = Fastify({
@@ -78,6 +79,7 @@ export async function buildApp() {
   await app.register(adminProductsRoutes, { prefix: "/api/v1/admin/products" });
   await app.register(adminCategoriesRoutes, { prefix: "/api/v1/admin/categories" });
   await app.register(adminCatalogImportRoutes, { prefix: "/api/v1/admin/catalog-import" });
+  await app.register(adminReportsRoutes, { prefix: "/api/v1/admin/reports" });
   if (env.NODE_ENV === "test") {
     await app.register(testEmailRoutes, { prefix: "/api/v1/test" });
   }

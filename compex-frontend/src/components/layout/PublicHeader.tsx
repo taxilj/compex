@@ -10,11 +10,13 @@ import { useClickOutside } from "@/hooks/useClickOutside";
 import HeaderSearch from "@/components/layout/HeaderSearch";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { COMPANY_PHONE, COMPANY_PHONE_TEL_HREF, COMPANY_EMAIL, COMPANY_EMAIL_MAILTO_HREF } from "@/lib/constants/contact";
+import { readRfqCart } from "@/lib/rfq-cart";
 
 const navLinks = [
   { href: "/sourcing", label: "How Sourcing Works" },
   { href: "/industries", label: "Industries" },
   { href: "/industries/robotics", label: "Robotics" },
+  { href: "/products/compare", label: "Compare" },
 ];
 
 const resourceLinks = [
@@ -209,11 +211,22 @@ export default function PublicHeader() {
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [categoriesError, setCategoriesError] = useState(false);
   const [categoriesFetched, setCategoriesFetched] = useState(false);
+  const [rfqCartCount, setRfqCartCount] = useState(0);
 
   const [manufacturers, setManufacturers] = useState<ManufacturerListItem[]>([]);
   const [manufacturersLoading, setManufacturersLoading] = useState(false);
   const [manufacturersError, setManufacturersError] = useState(false);
   const [manufacturersFetched, setManufacturersFetched] = useState(false);
+
+  useEffect(() => {
+    const refreshCartCount = () => setRfqCartCount(readRfqCart().length);
+    const timer = window.setTimeout(refreshCartCount, 0);
+    window.addEventListener("compex:rfq-cart-changed", refreshCartCount);
+    return () => {
+      window.removeEventListener("compex:rfq-cart-changed", refreshCartCount);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   const closeMenu = useCallback(() => setOpenMenu(null), []);
   const toggleMenu = useCallback((menu: MenuKey) => {
@@ -457,6 +470,9 @@ export default function PublicHeader() {
 
           {/* Account actions, mirroring Mouser's Account/Cart placement on the right of the bar. */}
           <div className="flex items-center gap-3 shrink-0 ml-auto">
+            <Link href="/request-quote?fromCart=1" className="font-label-md text-white/90 hover:text-white whitespace-nowrap">
+              RFQ cart{rfqCartCount > 0 ? ` (${rfqCartCount})` : ""}
+            </Link>
             <Link href="/login" className="font-label-md text-white/90 hover:text-white whitespace-nowrap">
               Login
             </Link>

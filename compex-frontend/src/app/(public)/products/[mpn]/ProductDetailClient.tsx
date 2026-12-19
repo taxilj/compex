@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api/client";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { productStructuredData } from "@/lib/structured-data";
+import { ProductActions } from "@/components/products/ProductActions";
 
 // Defense-in-depth only -- the backend (public-dto.ts's
 // filterPublicSpecifications) is the authoritative filter and never sends
@@ -254,6 +255,7 @@ function ProductDetailContent({ mpn, manufacturerId, initialProduct }: { mpn: st
             <Link href={quoteHref(product.mpn, product.manufacturer?.name)} className="flex items-center justify-center gap-2 w-full bg-[#1769E0] text-white font-label-md py-3 rounded-lg hover:bg-[#1769E0]/90 transition-colors">
               <ShoppingCart size={16} /> Request a Quote
             </Link>
+            <ProductActions product={product} />
             <p className="text-xs text-[#44474d] text-center">Compex will source this component and respond with availability and next steps.</p>
           </div>
         </div>

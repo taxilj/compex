@@ -634,6 +634,26 @@ export function listAdminLeads(params?: { status?: string; page?: number; limit?
   return apiFetchPaginated<AdminLead>(`/admin/leads${qs ? `?${qs}` : ""}`);
 }
 
+export interface AdminReportOverview {
+  window: { days: number; from: string; to: string };
+  kpis: {
+    leads: number;
+    rfqs: number;
+    quotations: number;
+    wonLeads: number;
+    notificationFailures: number;
+    leadToRfqRate: number;
+  };
+  funnel: Array<{ status: string; count: number }>;
+  sources: Array<{ source: string; count: number }>;
+  quotationStatuses: Array<{ status: string; count: number }>;
+  daily: Array<{ date: string; leads: number; rfqs: number }>;
+}
+
+export function getAdminReportOverview(days = 30) {
+  return apiFetch<AdminReportOverview>(`/admin/reports/overview?days=${encodeURIComponent(days)}`);
+}
+
 export function convertLeadToRfq(leadId: string, customerId: string) {
   return apiFetch<{ lead: AdminLead; rfq: AdminRfq & { items: BackendRfqItem[] } }>(`/admin/leads/${leadId}/convert-to-rfq`, {
     method: "POST",

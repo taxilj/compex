@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { ArrowUpRight, Building, ClipboardList, FileText, Settings, Users } from "lucide-react";
+import { ArrowUpRight, BarChart3, Building, ClipboardList, FileText, Settings, Users } from "lucide-react";
 import { RecentRfqsTable } from "./RecentRfqsTable";
 
 const liveAreas = [
   { href: "/admin/rfqs", label: "RFQ Management", description: "Review submitted requirements and move valid RFQs into sourcing.", icon: FileText },
   { href: "/admin/leads", label: "Website Enquiries", description: "Review persisted contact, quote, and BOM enquiries.", icon: ClipboardList },
+  { href: "/admin/reports", label: "Reports & Analytics", description: "Monitor live enquiry, RFQ, quotation and notification metrics.", icon: BarChart3 },
   { href: "/admin/quotes", label: "Customer Quotations", description: "Review quotations created from approved sourcing data.", icon: ClipboardList },
   { href: "/admin/vendors", label: "Vendors", description: "View the live sourcing-vendor directory.", icon: Users },
   { href: "/admin/organization", label: "Organization", description: "Maintain legal, banking, and document-prefix master data.", icon: Building },

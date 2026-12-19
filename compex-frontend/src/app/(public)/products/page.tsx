@@ -7,6 +7,7 @@ import { Search, FileText } from "lucide-react";
 import { listProducts, listCategories, type BackendProduct, type CategoryWithChildren } from "@/lib/api/products";
 import { listManufacturers, type ManufacturerListItem } from "@/lib/api/manufacturers";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
+import { ProductActions } from "@/components/products/ProductActions";
 
 const PAGE_SIZE = 24;
 
@@ -238,12 +239,7 @@ function ProductSearchResults() {
                         )}
                       </td>
                       <td className="p-3">
-                        <Link
-                          href={`/request-quote?mpn=${encodeURIComponent(p.mpn)}`}
-                          className="inline-block bg-[#1769E0] text-white px-3 py-1.5 rounded font-label-sm hover:bg-[#1257b8] transition-colors whitespace-nowrap"
-                        >
-                          Get Quote
-                        </Link>
+                        <ProductActions product={p} compact />
                       </td>
                     </tr>
                   ))}
