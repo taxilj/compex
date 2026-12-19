@@ -12,6 +12,10 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # Pin the service to the unaffected Node 24 LTS line. Do not allow a
+      # platform default to move this API onto the vulnerable Node 26 line.
+      - key: NODE_VERSION
+        value: 24.24.0
       - key: PORT
         value: 10000
       - key: HOST

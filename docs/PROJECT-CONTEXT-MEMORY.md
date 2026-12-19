@@ -138,6 +138,8 @@ Vercel builds/promotes the frontend and Render deploys the API from the pushed c
 
 - Backend uses Fastify security middleware, CORS, rate limiting, validation and authenticated admin/customer routes already present in the codebase.
 - Frontend security headers/CSP and no-index handling for admin/portal routes are configured in compex-frontend/next.config.ts.
+- Node.js runtime hardening: the project is pinned to Node 24.24.0 through `.node-version`, both app `package.json` engine declarations, and `render.yaml` `NODE_VERSION`. This keeps the API and frontend off the affected Node.js 26 line for CVE-2026-143945 (`JSON.parse()` memory corruption).
+- The only explicit `JSON.parse()` in the backend is the Redis cache decoder (`compex-api/src/lib/cache.ts`); public request bodies are parsed by Fastify and validated with Zod. Do not move the service to Node 26.0.0–26.15.0; if the runtime is changed later, re-check the Node.js security advisories first.
 - No website can honestly be guaranteed “unhackable”; continue dependency updates, secret rotation and production monitoring.
 
 ## 6. Important files to know
