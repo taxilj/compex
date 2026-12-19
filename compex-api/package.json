@@ -33,7 +33,7 @@
     "@fastify/cors": "^10.1.0",
     "@fastify/helmet": "^13.1.2",
     "@fastify/multipart": "^9.4.0",
-    "@fastify/rate-limit": "^10.3.0",
+    "@fastify/rate-limit": "^11.3.0",
     "@fastify/sensible": "^6.0.7",
     "@prisma/client": "^5.16.2",
     "@types/pdfkit": "^0.17.6",
