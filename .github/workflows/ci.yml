@@ -16,7 +16,7 @@ jobs:
       run:
         working-directory: compex-frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           # Keep CI on the same pinned, unaffected runtime used by Render and Vercel.
@@ -46,7 +46,7 @@ jobs:
       JWT_SECRET: "ci-only-placeholder-secret-not-used-in-any-real-env-0000"
       JWT_REFRESH_SECRET: "ci-only-placeholder-refresh-secret-0000000000000000"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           # Keep CI on the same pinned, unaffected runtime used by Render and Vercel.
