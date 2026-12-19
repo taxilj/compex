@@ -140,6 +140,9 @@ Vercel builds/promotes the frontend and Render deploys the API from the pushed c
 - Frontend security headers/CSP and no-index handling for admin/portal routes are configured in compex-frontend/next.config.ts.
 - Node.js runtime hardening: the project is pinned to Node 24.24.0 through `.node-version`, both app `package.json` engine declarations, and `render.yaml` `NODE_VERSION`. This keeps the API and frontend off the affected Node.js 26 line for CVE-2026-143945 (`JSON.parse()` memory corruption).
 - The only explicit `JSON.parse()` in the backend is the Redis cache decoder (`compex-api/src/lib/cache.ts`); public request bodies are parsed by Fastify and validated with Zod. Do not move the service to Node 26.0.0–26.15.0; if the runtime is changed later, re-check the Node.js security advisories first.
+- CI/CD hardening: GitHub Actions now runs on Node 24.24.0, executes frontend unit tests, and reviews dependency changes on pull requests. Dependabot is configured for both npm applications and GitHub Actions.
+- Production CORS hardening: explicit origins are required; wildcard, malformed, credential-bearing, path-bearing, and non-HTTPS production origins are rejected at API startup.
+- SEO canonical hardening: when `NEXT_PUBLIC_SITE_URL` is absent, public metadata and sitemap URLs default to `https://www.compexsolution.com`, never a Vercel preview hostname.
 - No website can honestly be guaranteed “unhackable”; continue dependency updates, secret rotation and production monitoring.
 
 ## 6. Important files to know

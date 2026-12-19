@@ -76,6 +76,23 @@ const schema = z.object({
   if (value.NODE_ENV === "production" && value.STORAGE_PROVIDER !== "s3") {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["STORAGE_PROVIDER"], message: "Production requires persistent S3-compatible storage" });
   }
+  const corsOrigins = value.CORS_ORIGIN.split(",").map((origin) => origin.trim()).filter(Boolean);
+  if (corsOrigins.length === 0 || corsOrigins.includes("*")) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["CORS_ORIGIN"], message: "CORS_ORIGIN must contain explicit origins; wildcard is not allowed" });
+  }
+  for (const origin of corsOrigins) {
+    try {
+      const parsed = new URL(origin);
+      if (parsed.username || parsed.password || parsed.pathname !== "/" || parsed.search || parsed.hash) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["CORS_ORIGIN"], message: `CORS origin must be a bare origin: ${origin}` });
+      }
+      if (value.NODE_ENV === "production" && parsed.protocol !== "https:") {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["CORS_ORIGIN"], message: "Production CORS origins must use HTTPS" });
+      }
+    } catch {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["CORS_ORIGIN"], message: `Invalid CORS origin: ${origin}` });
+    }
+  }
 });
 
 const parsed = schema.safeParse(process.env);

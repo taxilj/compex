@@ -6,7 +6,10 @@ export const PRODUCT_SITEMAP_PATH = "/sitemap-products.xml";
 // Canonical host for absolute metadata URLs. Set NEXT_PUBLIC_SITE_URL to the production
 // domain (e.g. the custom domain) so canonical and Open Graph URLs point at it; the fallback
 // is the current live deployment.
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://compex-frontend.vercel.app").replace(/\/$/, "");
+// Use the production custom domain even when Vercel's environment variable is
+// missing during a preview/build. This prevents canonical and sitemap URLs from
+// accidentally pointing crawlers at an internal deployment hostname.
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.compexsolution.com").replace(/\/$/, "");
 
 // Indexable public routes in the primary sitemap. Product detail URLs are
 // emitted separately by sitemap-products.xml so a catalogue refresh can update
